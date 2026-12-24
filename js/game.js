@@ -26,6 +26,11 @@ function hint(m){$("#hint").textContent=m||"";$("#hint").style.opacity=m?1:0}
 
 // ---------- tính toán ----------
 const teamBonus=()=>S.team.reduce((a,id)=>{const p=S.owned[id];if(!p)return a;const sp=SP(id);return a+RAR[sp.r].base*(1+.5*(p.stage-1))*(1+.1*p.stars)},0);
+// sức đào của từng thú: độ hiếm × bậc (bậc 2 = ×1.5, bậc 3 = ×2) × sao; thú tiến hóa đào mạnh hơn và nhanh hơn
+const petPow=id=>{const p=S.owned[id];if(!p)return 0;return RAR[SP(id).r].base*(1+.5*(p.stage-1))*(1+.1*p.stars)};
+const petStrike=id=>(1+S.pick)*ZONES[S.zone].mul*(.5+2*petPow(id));
+const fm1=n=>n<10?(Math.round(n*10)/10).toString().replace(".",","):fmt(n);
+const petRate=id=>1+.35*((S.owned[id]||{stage:1}).stage-1);
 const cpt=()=>(1+S.pick)*(1+teamBonus())*ZONES[S.zone].mul;
 const evoNeed=o=>o.stage===1?Math.max(3,5-o.stars):o.stage===2?Math.max(8,15-o.stars*2):0;
 const pickCost=()=>Math.floor(15*1.45**S.pick);
@@ -69,7 +74,7 @@ const oreGeom=()=>({cx:W/2,cy:H*(.43-.14*mine.qs),s:Math.min(W*.3,H*.165)});
 const groundY=()=>H*.66;
 function gain(c){S.coins+=c;S.total+=c}
 function hitOre(x,y,pet){const o=mine.ore;if(o.hp<=0||o.pop<.8||mine.obs)return;
- let c=cpt()*(pet?.5:1);const crit=!pet&&(mine.crit>0||Math.random()<.08);if(!pet&&mine.crit>0)mine.crit--;if(crit)c*=3;addCharge(pet?.02:.008);
+ let c=typeof pet==="string"?petStrike(pet):cpt()*(pet?.5:1);const crit=!pet&&(mine.crit>0||Math.random()<.08);if(!pet&&mine.crit>0)mine.crit--;if(crit)c*=3;addCharge(pet?.02:.008);
  o.hp--;o.sq=1;gain(c);if(!pet){mine.combo++;mine.comboT=1}
  const th=o.th;
  FX.chunks(x,y,crit?10:(pet?3:5),[th.c,"#6a6488",th.cr[0]],crit?380:260);FX.sparks(x,y,crit?12:5,crit?"#ffe58a":"#fff",crit?320:220);
@@ -98,8 +103,8 @@ function updateMine(dt){const o=mine.ore;mine.qs+=((quiz.open?1:0)-mine.qs)*Math
  for(const p of mine.pets){p.sq=Math.max(0,p.sq-dt*5);
   if(p.hv!==0||p.hop>0){p.hv-=1500*dt;p.hop+=p.hv*dt;if(p.hop<=0){p.hop=0;p.hv=0;p.sq=-.5}}
   if(p.mode==="idle"){p.t-=dt;p.x+=(p.hx-p.x)*Math.min(1,dt*3);p.y+=(p.hy-p.y)*Math.min(1,dt*3);if(p.t<=0&&o.pop>.9&&!mine.obs){p.mode="go";p.tx=G.cx+(p.i-1)*G.s*.95;p.ty=G.cy+G.s*1.05+(p.i%2)*8}}
-  else if(p.mode==="go"){const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);p.dir=dx<0?-1:1;if(d<8){p.mode="strike";p.t=.18;p.hv=520;hitOre(G.cx+(p.i-1)*G.s*.4,G.cy+G.s*.3,true);p.sq=.8}else{const st=Math.min(d,360*dt);p.x+=dx/d*st;p.y+=dy/d*st}}
-  else if(p.mode==="strike"){p.t-=dt;if(p.t<=0){p.mode="idle";p.t=1.6+Math.random()*2.2}}}}
+  else if(p.mode==="go"){const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);p.dir=dx<0?-1:1;if(d<8){p.mode="strike";p.t=.18;p.hv=520;hitOre(G.cx+(p.i-1)*G.s*.4,G.cy+G.s*.3,p.id);p.sq=.8}else{const st=Math.min(d,360*dt);p.x+=dx/d*st;p.y+=dy/d*st}}
+  else if(p.mode==="strike"){p.t-=dt;if(p.t<=0){p.mode="idle";p.t=(1.6+Math.random()*2.2)/petRate(p.id)}}}}
 function drawCave(){const zn=ZONES[S.zone];
  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,zn.bg[0]);gr.addColorStop(.55,zn.bg[1]);gr.addColorStop(1,zn.bg[2]);g.fillStyle=gr;g.fillRect(-20,-20,W+40,H+40);
  mine.bgc.forEach((c,i)=>{const col=zn.bgc[i%4],x=c.x*W,y=c.y*H,s=c.s*H*.05;const gl=g.createRadialGradient(x,y,2,x,y,s*3.2);gl.addColorStop(0,col+"55");gl.addColorStop(1,col+"00");g.fillStyle=gl;g.fillRect(x-s*3.2,y-s*3.2,s*6.4,s*6.4);crystal(g,x,y,s*.5,s*1.1,Math.sin(c.x*9)*.4,col,0)});
@@ -285,7 +290,8 @@ function updateSlotBar(){const s=S.slots[ht.sel];if(!s)return;const e=document.q
 function renderPetInfo(){const box=$("#petinfo"),id=pen.sel;
  if(!id||!S.owned[id]){const n=Object.keys(S.owned).length;box.innerHTML='<div class="row"><div style="flex:1"><b>Chuồng thú</b><div class="small">Linh thú đã có: '+n+'/'+SPECIES.length+(n?' · Chạm vào thú để xem, cho ăn và tiến hóa':' · Hãy ấp trứng đầu tiên!')+'</div></div><span style="font-size:30px">🏡</span></div>'+(S.team.length?'<div class="small" style="margin-top:6px">Đội đi đào: '+S.team.map(i=>SP(i).n[S.owned[i].stage-1]).join(", ")+'</div>':"");return}
  const sp=SP(id),o=S.owned[id],rar=RAR[sp.r],el=EL[sp.el],inTeam=S.team.includes(id),need=evoNeed(o),ready=o.stage<3&&o.bond>=need;
- const bar=o.stage>=3?'<div class="small">🌟 Đã tiến hóa tối đa!</div>':'<div class="small">💗 Tình bạn '+Math.min(o.bond,need)+'/'+need+(ready?" · Sẵn sàng tiến hóa!":" · cho ăn bằng bài học để tăng")+'</div><div class="bondbar'+(ready?" full":"")+'"><i style="width:'+Math.min(100,o.bond/need*100)+'%"></i></div>';
+ const nxt=o.stage<3?(1+S.pick)*ZONES[S.zone].mul*(.5+2*RAR[sp.r].base*(1+.5*o.stage)*(1+.1*o.stars)):0,pw='<div class="small" style="margin-bottom:2px">⛏️ Sức đào: <b>'+fm1(petStrike(id))+' xu/lần</b>, nhanh ×'+petRate(id).toFixed(2)+(nxt?' · tiến hóa lên: <b style="color:#7dffb0">'+fm1(nxt)+' xu/lần</b>':' · mạnh nhất rồi!')+'</div>';
+ const bar=pw+(o.stage>=3?'<div class="small">🌟 Đã tiến hóa tối đa!</div>':'<div class="small">💗 Tình bạn '+Math.min(o.bond,need)+'/'+need+(ready?" · Sẵn sàng tiến hóa!":" · cho ăn bằng bài học để tăng")+'</div><div class="bondbar'+(ready?" full":"")+'"><i style="width:'+Math.min(100,o.bond/need*100)+'%"></i></div>');
  box.innerHTML='<div class="petcard"><div class="row"><div style="flex:1"><div style="font-size:20px;font-weight:900">'+sp.n[o.stage-1]+'</div><div class="chips"><span class="tag" style="color:'+rar.c+';border-color:'+rar.c+'">'+rar.n+'</span><span class="tag" style="color:'+el.c+';border-color:'+el.c+'">'+el.ico+' '+el.n+'</span></div></div>'+
  '<div style="text-align:right"><div class="dots">'+[1,2,3].map(i=>'<i class="'+(i<=o.stage?"on":"")+'"></i>').join("")+'</div><div class="small">Bậc '+o.stage+'/3</div><div class="stars">'+(o.stars?"⭐".repeat(Math.min(o.stars,6)):'<span class="small">Chưa có sao</span>')+'</div></div></div>'+bar+
  '<div class="row">'+(o.stage<3?'<button class="btn '+(ready?"y":"g")+' sm" id="btnFeed" style="flex:1.3">'+(ready?"✨ Tiến hóa!":"🍎 Cho ăn (giải đố)")+'</button>':'')+'<button class="btn '+(inTeam?"p":"")+' sm" id="btnTeam" style="flex:1">'+(inTeam?"Rút khỏi đội":"⭐ Vào đội")+'</button><button class="btn sm" id="btnView">👁</button></div></div>';
@@ -306,7 +312,7 @@ function startEvo(id){const o=S.owned[id];if(!o||o.stage>=3||o.bond<evoNeed(o)||
 function updateEvo(dt){const E=evo;E.t+=dt;
  if(E.t<1.9){FX.shake(.05+E.t*.12);if(Math.random()<.4)FX.sparks(W/2+(Math.random()-.5)*160,H*.4+(Math.random()-.5)*160,1,"#fff2a0",140);if(Math.random()<.12)SFX.warm(E.t/1.9)}
  else if(!E.sw){E.sw=true;const o=S.owned[E.id],sp=SP(E.id);o.stage++;FX.hit(.12);FX.shake(.9);FX.white(1,"#fffbe0");FX.confetti(W/2,H*.4,80,["#ff7a9c","#ffd23f","#7dffb0","#5be3ff","#c76bff","#fff"]);FX.stars(W/2,H*.4,30,[EL[sp.el].c,"#fff","#ffe58a"],520);SFX.rare();save()}
- else if(E.t>4.4){const o=S.owned[E.id],sp=SP(E.id);toast(sp.n[E.from-1]+" → "+sp.n[o.stage-1]+"!");evo=null;document.body.classList.remove("inevo");renderPetInfo();renderMineUI();renderSkills(true)}}
+ else if(E.t>4.4){const o=S.owned[E.id],sp=SP(E.id);toast(sp.n[E.from-1]+" → "+sp.n[o.stage-1]+"! Sức đào: "+fm1(petStrike(E.id))+" xu/lần");evo=null;document.body.classList.remove("inevo");renderPetInfo();renderMineUI();renderSkills(true)}}
 function drawEvo(){const E=evo,sz=Math.min(W*.5,H*.24),cx=W/2,cy=H*.4,sp=SP(E.id),o=S.owned[E.id];
  g.fillStyle="rgba(15,6,40,"+Math.min(.72,E.t*1.2)+")";g.fillRect(-20,-20,W+40,H+40);
  const col=EL[sp.el].c;g.save();g.translate(cx,cy);g.rotate(time*.6);const a=Math.min(1,E.t/1.2)*.55;

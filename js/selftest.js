@@ -56,7 +56,8 @@ try{
  ck("nhận thưởng nhiệm vụ",S.dq.q.every(x=>x.claimed)&&S.coins>c1);ck("đủ 3 nhiệm vụ tặng trứng bạc + chuỗi",S.eggs[1]===e1+1&&S.stk.n>=1);
  dqAdd("ore");closeModal();
 
- // 8. lưu/tải
+ // 7b. thú tiến hóa đào mạnh hơn
+ const o_=S.owned.rong.stage;S.owned.rong.stage=1;const p1=petStrike("rong"),r1=petRate("rong");S.owned.rong.stage=3;const p3=petStrike("rong"),r3=petRate("rong");S.owned.rong.stage=o_;ck("thú bậc 3 đào mạnh hơn bậc 1 (×2)",Math.abs(p3/p1-(.5+2*2*RAR[SP("rong").r].base*(1+.1*S.owned.rong.stars))/(.5+2*RAR[SP("rong").r].base*(1+.1*S.owned.rong.stars)))<1e-6&&p3>p1&&r3>r1);
  save();const sv=JSON.parse(localStorage.getItem(KEY));ck("lưu có grade/zone/lv",sv.grade===2&&sv.zone===1&&typeof sv.lv==="object");
 }catch(e){fail.push("EXC "+e.message+" @"+(e.stack||"").split("\n")[1])}
 document.title=(fail.length?"TEST FAIL: "+fail.join(" | "):"TEST OK "+log.length)+(fail.length?" (ok "+log.length+")":"");
