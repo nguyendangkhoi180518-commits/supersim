@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1b1238">
+<title>Linh Thú Super Sim</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,#2c1d5a,#0d0820);font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;color:#fff;overflow:hidden;touch-action:manipulation}
+#app{position:relative;width:min(100vw,520px);height:100dvh;max-height:960px;margin:0 auto;overflow:hidden;background:#1b1238;box-shadow:0 0 60px rgba(0,0,0,.6)}
+@media(min-height:960px){#app{margin-top:calc((100dvh - 960px)/2);border-radius:22px}}
+#stage{position:absolute;inset:0;display:block;touch-action:none}
+button{font:inherit;color:#fff;cursor:pointer;border:0}
+/* HUD */
+#hud{position:absolute;left:10px;right:10px;top:10px;display:flex;gap:8px;align-items:center;z-index:5;pointer-events:none}
+#hud>*{pointer-events:auto}
+.chip{display:flex;align-items:center;gap:6px;background:rgba(20,10,48,.72);border:2px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 12px 5px 8px;font-weight:900;font-size:18px;text-shadow:0 2px 0 rgba(0,0,0,.4);backdrop-filter:blur(3px);transition:transform .15s}
+.chip.pulse{animation:pulse .3s}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.coin{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a0,#ffd23f 55%,#c98a00);border:2px solid #a8720a;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+#coinChip{min-width:120px}
+#eggChip{cursor:pointer}
+#btnSet{margin-left:auto;width:42px;height:42px;border-radius:50%;background:rgba(20,10,48,.72);border:2px solid rgba(255,255,255,.28);font-size:20px}
+#hint{position:absolute;left:0;right:0;top:64px;text-align:center;z-index:4;pointer-events:none;font-weight:800;font-size:16px;text-shadow:0 2px 0 #2a1850,0 0 10px #2a1850;padding:0 24px;transition:opacity .3s}
+/* tab bar */
+#tabs{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;gap:4px;padding:8px 6px 10px;background:linear-gradient(#2a1c58,#170f34);border-top:3px solid #4a3a8a;z-index:6}
+#tabs button{flex:1;min-width:0;position:relative;border-radius:16px;background:rgba(255,255,255,.07);font-size:11px;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:.15s}
+#tabs button b{font-size:23px;line-height:1;filter:drop-shadow(0 2px 0 rgba(0,0,0,.3))}
+#tabs button.on{background:linear-gradient(#ffd96a,#f0a020);color:#4a2a00;box-shadow:0 3px 0 #a8620a;transform:translateY(-3px)}
+#tabs .dot{position:absolute;top:4px;right:10px;width:13px;height:13px;border-radius:50%;background:#ff4a5a;border:2px solid #fff;display:none;animation:pulse 1s infinite}
+#tabs .dot.on{display:block}
+/* panels */
+.panel{position:absolute;left:10px;right:10px;bottom:80px;z-index:4;display:none}
+.panel.on{display:block;animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+.sheet{background:linear-gradient(#3a2a78,#251a54);border:3px solid #6a58b8;border-radius:20px;padding:12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.btn{background:linear-gradient(#78d8ff,#2f8ae0);border:3px solid #fff;border-radius:16px;padding:10px 14px;font-weight:900;font-size:16px;box-shadow:0 5px 0 #1b4a9a;text-shadow:0 2px 0 rgba(0,0,0,.35);transition:transform .08s}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #1b4a9a}
+.btn.g{background:linear-gradient(#7dffb0,#1faa6c);box-shadow:0 5px 0 #0c6a42}.btn.g:active:not(:disabled){box-shadow:0 2px 0 #0c6a42}
+.btn.y{background:linear-gradient(#ffe27a,#f0a020);box-shadow:0 5px 0 #a8620a;color:#4a2a00;text-shadow:none}.btn.y:active:not(:disabled){box-shadow:0 2px 0 #a8620a}
+.btn.p{background:linear-gradient(#ff9ad0,#d04a9a);box-shadow:0 5px 0 #8a2a68}
+.btn:disabled{filter:grayscale(.8) brightness(.7);cursor:default}
+.row{display:flex;gap:8px;align-items:center}
+.small{font-size:12px;opacity:.85;font-weight:700}
+.price{display:inline-flex;align-items:center;gap:4px}.price .coin{width:16px;height:16px}
+/* hatch */
+#slots{display:flex;gap:8px;margin-bottom:10px}
+.slot{flex:1;height:74px;border-radius:16px;background:rgba(0,0,0,.28);border:3px dashed #6a58b8;position:relative;display:grid;place-items:center;font-size:12px;font-weight:800;padding:0}
+.slot.has{border-style:solid;border-color:#ffd96a;background:rgba(255,217,106,.12)}
+.slot.sel{box-shadow:0 0 0 3px #7dffb0;border-color:#7dffb0}
+.slot canvas{width:52px;height:60px}
+.slot .bar{position:absolute;left:6px;right:6px;bottom:5px;height:7px;border-radius:4px;background:rgba(0,0,0,.45);overflow:hidden}
+.slot .bar i{display:block;height:100%;background:linear-gradient(#ffe27a,#ff9a2a);width:0}
+.inv{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:14px;padding:6px 8px;margin-bottom:6px}
+.inv canvas{width:40px;height:48px;flex:none}
+.inv .nm{flex:1;line-height:1.15;font-weight:900;font-size:15px}
+.inv .btn{padding:6px 10px;font-size:14px;border-width:2px}
+.inv .cnt{background:#ff7a3a;border-radius:10px;padding:1px 8px;font-size:13px}
+/* pen */
+.petcard{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.tag{border-radius:999px;padding:2px 10px;font-size:12px;font-weight:900;border:2px solid rgba(255,255,255,.4);background:rgba(0,0,0,.25)}
+.stars{letter-spacing:2px}
+.dots{display:inline-flex;gap:5px;vertical-align:middle}.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.25);border:2px solid rgba(255,255,255,.5)}.dots i.on{background:#ffd23f;border-color:#fff}
+/* book */
+#p-book{position:absolute;inset:0;bottom:72px;left:0;right:0;z-index:3;background:linear-gradient(#2a1c58,#120b28);overflow:auto;padding:64px 12px 16px}
+#p-book h2{margin:0 0 4px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.card{border-radius:16px;background:linear-gradient(#3a2e78,#2a2058);border:3px solid #5a48a8;padding:6px 4px 8px;text-align:center;position:relative;font-size:12px;font-weight:900;cursor:pointer}
+.card canvas{width:100%;height:auto;display:block}
+.card.have{border-color:var(--rc)}
+.card .nw{position:absolute;top:-6px;right:-4px;background:#ff4a5a;border-radius:10px;padding:1px 7px;font-size:11px;border:2px solid #fff}
+.card .rr{display:block;font-size:11px;opacity:.9}
+/* modal */
+#modal{position:absolute;inset:0;z-index:20;background:rgba(10,4,30,.78);display:none;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+#box{position:relative;width:100%;max-height:92%;overflow:auto;background:linear-gradient(#3a2a78,#251a54);border:4px solid #ffd96a;border-radius:24px;padding:18px 16px;text-align:center;box-shadow:0 0 40px rgba(255,217,106,.35)}
+#box h2{margin:0 0 6px;font-size:24px}
+#box .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;background:#ff5a7a;border:3px solid #fff;font-size:16px;font-weight:900}
+.three{display:flex;gap:4px;justify-content:center;margin:8px 0}
+.three div{flex:1;font-size:12px;font-weight:900}
+.three canvas{width:100%;height:auto;display:block;background:rgba(0,0,0,.2);border-radius:14px}
+/* kết quả ấp trứng */
+#result{position:absolute;left:12px;right:12px;bottom:84px;z-index:8;display:none;text-align:center}
+#result.on{display:block;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+#result .sheet{border-color:var(--rc);box-shadow:0 0 30px var(--rc)}
+#result h2{margin:2px 0 4px;font-size:26px}
+.newtag{display:inline-block;background:linear-gradient(#ff7a9c,#ff3a6a);border:2px solid #fff;border-radius:10px;padding:2px 12px;font-weight:900;transform:rotate(-4deg);margin-bottom:4px;animation:pulse 1s infinite}
+#toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-20px);background:rgba(20,10,48,.9);border:2px solid #ffd96a;border-radius:14px;padding:8px 16px;font-weight:900;z-index:30;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.tg{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.25);border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:900}
+.sw{width:54px;height:30px;border-radius:15px;background:#555;position:relative;transition:.2s}.sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}.sw.on{background:#2fd08a}.sw.on::after{left:27px}
+/* lớp học + câu đố + kỹ năng */
+.inquiz .panel,.inevo .panel{display:none!important}
+.inevo #tabs{pointer-events:none;opacity:.5}
+.chip2{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 16px;font-weight:900;font-size:14px}
+.chip2.on{background:linear-gradient(#ffd96a,#f0a020);color:#4a2a00;border-color:#fff}
+#quiz{position:absolute;left:8px;right:8px;bottom:80px;z-index:9;display:none}
+#quiz.on{display:block;animation:rise .25s ease-out}
+#quiz .sheet{padding:10px 12px}
+.qh{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:900;opacity:.92}
+.qq{font-size:20px;font-weight:900;line-height:1.3;margin:6px 0 10px;white-space:pre-line;text-align:center;min-height:58px;display:flex;align-items:center;justify-content:center}
+.qo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qo button{min-height:54px;padding:6px 8px;font-size:19px;font-weight:900;border-radius:14px;background:linear-gradient(#5a48c0,#3a2e98);border:3px solid #8a78f0;box-shadow:0 4px 0 #261a70;transition:transform .08s}
+.qo button:active{transform:translateY(3px);box-shadow:0 1px 0 #261a70}
+.qo button.ok{background:linear-gradient(#7dffb0,#1faa6c);border-color:#fff;box-shadow:0 4px 0 #0c6a42}
+.qo button.bad{opacity:.4;box-shadow:none}
+.qo button.hid{visibility:hidden}
+.qo button.show{animation:pulse .7s infinite;border-color:#ffe58a;box-shadow:0 0 14px #ffe58a}
+#qhint{min-height:20px;margin-top:6px;font-size:13px;font-weight:800;color:#ffe58a;text-align:center}
+.qf{display:flex;justify-content:space-between;margin-top:4px}.qf button{background:none;font-size:12px;font-weight:800;opacity:.7;text-decoration:underline;padding:4px}
+#skills{position:absolute;right:8px;top:122px;z-index:11;display:flex;flex-direction:column;gap:14px}
+.sk{width:58px;height:58px;border-radius:50%;border:3px solid #fff;background:conic-gradient(var(--c) calc(var(--p)*1turn),rgba(0,0,0,.5) 0);position:relative;font-size:25px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.4);padding:0}
+.sk::before{content:"";position:absolute;inset:4px;border-radius:50%;background:rgba(30,16,70,.92)}
+.sk span{position:relative;z-index:1}
+.sk i{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);font-size:10px;font-style:normal;font-weight:900;background:#150c34;border-radius:8px;padding:0 6px;white-space:nowrap;z-index:2}
+.sk.rdy{animation:pulse 1s infinite;box-shadow:0 0 16px var(--c)}
+.bondbar{height:10px;border-radius:5px;background:rgba(0,0,0,.45);overflow:hidden;margin-top:3px}.bondbar i{display:block;height:100%;background:linear-gradient(#ff9ac0,#ff4a8a)}
+.bondbar.full i{background:linear-gradient(#ffe27a,#ff9a2a);animation:pulse 1s infinite}
+.btn.sm{padding:7px 10px;font-size:14px;border-width:2px}
+.hb{position:relative;width:42px;height:42px;border-radius:50%;background:rgba(20,10,48,.72);border:2px solid rgba(255,255,255,.28);font-size:20px;padding:0;flex:none}
+.hd{position:absolute;top:-2px;right:-2px;width:13px;height:13px;border-radius:50%;background:#ff4a5a;border:2px solid #fff;display:none}.hd.on{display:block;animation:pulse 1s infinite}
+.intrek #p-mine{display:none!important}
+</style></head><body>
+<div id="app">
+ <canvas id="stage"></canvas>
+ <div id="hud">
+  <div class="chip" id="coinChip"><i class="coin"></i><b id="coins">0</b></div>
+  <div class="chip" id="eggChip">🥚 <b id="eggCount">0</b></div>
+  <button class="hb" id="btnDaily" aria-label="Nhiệm vụ hằng ngày" style="margin-left:auto">📋<i class="hd" id="dqDot"></i></button>
+  <button class="hb" id="btnTrek" aria-label="Thám hiểm">🧭</button>
+  <button id="btnSet" aria-label="Cài đặt" style="margin-left:0">⚙️</button>
+ </div>
+ <div id="hint"></div>
+ <section class="panel" id="p-mine"><div class="sheet row" id="zoneRow" style="margin-bottom:6px;padding:6px 10px"><button class="btn sm" id="zL" aria-label="Khu trước">◀</button><div style="flex:1;text-align:center;line-height:1.15"><b id="zName">Hang Tinh Thể</b><div class="small" id="zInfo"></div></div><button class="btn sm y" id="zR" aria-label="Khu sau">▶</button></div><div class="sheet row"><div style="flex:1"><b id="pickName">Cuốc cấp 1</b><div class="small" id="pickDesc">Mỗi lần chạm nhiều xu hơn</div></div><button class="btn y" id="btnPick"><span class="price"><i class="coin"></i><span id="pickCost">15</span></span></button></div></section>
+ <section class="panel" id="p-school"></section>
+ <section class="panel" id="p-trek"></section>
+ <section class="panel" id="p-hatch"><div class="sheet"><div id="slots"></div><div id="inv"></div></div></section>
+ <section class="panel" id="p-pen"><div class="sheet" id="petinfo"></div></section>
+ <section id="p-book" style="display:none"></section>
+ <div id="skills"></div>
+ <div id="quiz"></div>
+ <div id="result"></div>
+ <nav id="tabs">
+  <button data-t="mine" class="on"><b>⛏️</b>Đào</button>
+  <button data-t="school"><b>📚</b>Lớp học</button>
+  <button data-t="hatch"><b>🥚</b>Ấp trứng<span class="dot" id="dotHatch"></span></button>
+  <button data-t="pen"><b>🐾</b>Chuồng thú</button>
+  <button data-t="book"><b>📖</b>Sách thú<span class="dot" id="dotBook"></span></button>
+ </nav>
+ <div id="modal"><div id="box"></div></div>
+ <div id="toast"></div>
+</div>
+<script src="js/data.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/quest.js"></script>
+<script src="js/game.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body></html>

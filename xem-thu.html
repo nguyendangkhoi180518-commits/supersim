@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Xem thử hình thú</title>
+<body style="margin:0;background:#2a2148"><canvas id="c"></canvas>
+<script src="js/data.js"></script><script src="js/draw.js"></script>
+<script>
+const q=new URLSearchParams(location.hash.slice(1));const stage=+q.get("s")||1,mode=q.get("m")||"pets";
+const c=document.getElementById("c"),g=c.getContext("2d");const cell=200,cols=5;
+c.width=cols*cell;c.height=mode==="eggs"?cell*1.4:Math.ceil(15/cols)*cell+10;
+let T=1.3;
+function frame(){g.clearRect(0,0,c.width,c.height);
+ g.fillStyle="#2a2148";g.fillRect(0,0,c.width,c.height);
+ if(mode==="eggs"){for(let i=0;i<4;i++){const x=i*cell+cell/2;g.fillStyle="#3a2e66";g.fillRect(i*cell+4,4,cell-8,cell*1.4-8);drawEgg(g,i,x,cell*.6,110,{t:T,glow:.5,crack:i/3});}
+  for(let i=0;i<4;i++){}}
+ else SPECIES.forEach((sp,i)=>{const x=(i%cols)*cell,y=Math.floor(i/cols)*cell;g.fillStyle="#3a2e66";g.fillRect(x+4,y+4,cell-8,cell-8);
+  drawPet(g,sp,stage,x+cell/2,y+cell-34,92,{t:T,mood:i%4===0?"happy":"normal"});g.fillStyle="#fff";g.font="bold 13px sans-serif";g.textAlign="center";g.fillText(sp.n[stage-1],x+cell/2,y+cell-12)});
+ T+=.016;requestAnimationFrame(frame)}
+frame();
+</script>

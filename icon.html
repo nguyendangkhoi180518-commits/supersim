@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><body style="margin:0;background:#1b1238"><canvas id=c></canvas>
+<script src="js/data.js"></script><script src="js/draw.js"></script><script src="js/fx.js"></script>
+<script>const S=+(location.hash.slice(1))||512,c=document.getElementById("c");c.width=c.height=S;const g=c.getContext("2d");
+const gr=g.createRadialGradient(S/2,S*.4,S*.05,S/2,S/2,S*.75);gr.addColorStop(0,"#7a4ad8");gr.addColorStop(1,"#1b1238");g.fillStyle=gr;g.fillRect(0,0,S,S);
+for(let i=0;i<14;i++){star(g,((i*137)%100)/100*S,((i*61)%70)/100*S,S*.012+(i%3)*S*.006,i,"#fff2a0")}
+drawPet(g,SP("rong"),2,S/2,S*.78,S*.62,{t:1,mood:"happy",glow:true});
+drawEgg(g,3,S*.22,S*.76,S*.2,{t:1});</script>
