@@ -63,6 +63,14 @@ try{
  ck("mọi loài có đủ 5 tên",SPECIES.every(x=>x.n.length===5));ck("có loài Huyền thoại",SPECIES.some(x=>x.r==="M"));
  for(const sp of SPECIES)for(let st=1;st<=5;st++){const cc=document.createElement("canvas").getContext("2d");drawPet(cc,sp,st,50,90,80,{t:1})}
  ck("vẽ được mọi loài ở cả 5 bậc",true);S.owned.rong.stage=o_;
+ // 8. học lồng trong chơi: quặng đố, ấp trứng, thử thách tiến hóa
+ setTab("mine",true);closeQuiz();mine.obs=null;mine.ore.pop=1;mine.ore.qz=true;mine.ore.qdone=false;mine.ore.hp=Math.floor(mine.ore.max*.55)+1;{const G=oreGeom();hitOre(G.cx,G.cy,false)}
+ ck("quặng đố mở câu hỏi",quiz.open);answerQuiz(quiz.cur.ans);await sleep(1500);ck("quặng đố nhân thưởng",mine.ore.mult>=2);
+ mine.ore.hp=1;{const G=oreGeom();hitOre(G.cx,G.cy,false)}await sleep(50);
+ setTab("hatch",true);S.eggs[0]++;placeEgg(0);{const sl=S.slots[ht.sel];sl.warm=Math.floor(EGGS[0].need*.54);warmEgg();ck("ấp trứng nửa chừng hiện câu đố",await(async()=>{for(let i=0;i<30&&!quiz.open;i++)await sleep(100);return quiz.open})());const w0=sl.warm;answerQuiz(quiz.cur.ans);await sleep(1500);ck("đúng câu đố thì trứng ấm thêm",sl.warm>w0)}
+ setTab("pen",true);S.owned.soi={stage:3,stars:0,bond:99};startEvo("soi");let qn=0;for(let i=0;i<3;i++){ck("thử thách tiến hóa câu "+(i+1),await waitQ());qn++;answerQuiz(quiz.cur.ans);await sleep(1800)}
+ for(let i=0;i<40&&!evo;i++)await sleep(100);ck("qua thử thách thì tiến hóa lên bậc 4",!!evo);if(evo){for(let i=0;i<80&&evo;i++){updateEvo(.1);await sleep(5)}}ck("đã lên bậc 4",S.owned.soi.stage===4);
+
  save();const sv=JSON.parse(localStorage.getItem(KEY));ck("lưu có grade/zone/lv",sv.grade===2&&sv.zone===1&&typeof sv.lv==="object");
 }catch(e){fail.push("EXC "+e.message+" @"+(e.stack||"").split("\n")[1])}
 document.title=(fail.length?"TEST FAIL: "+fail.join(" | "):"TEST OK "+log.length)+(fail.length?" (ok "+log.length+")":"");

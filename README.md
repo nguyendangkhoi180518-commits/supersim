@@ -12,3 +12,9 @@ Không quảng cáo, không thu thập dữ liệu; tiến trình chỉ lưu tro
 - Mỗi linh thú có **5 bậc** (MAXST trong js/data.js). Bậc 4 và 5 cần nhiều "tình bạn" hơn, đào mạnh hơn (bậc 5 = ×3), có hào quang; bậc 5 có vương miện sao.
 - Thêm độ hiếm **Huyền thoại** (màu hồng) và 6 loài mới: Điểu Cầu Vồng, Long Ngọc, Hổ Nguyệt, Hỏa Lân, Hươu Thần, Cá Chép Hóa Rồng. Hiện đang dùng hình tạm; thay bằng hình thật theo hướng dẫn trong js/art.js.
 - Nạp hình thật: bỏ PNG nền trong suốt 512x512 vào assets/pets/ tên `<id>-<bậc>.png`, rồi thêm tên vào ART_PETS trong js/art.js. Xem trước tất cả: mở xem-thu.html#s=5 (s = bậc 1..5).
+
+## Học lồng trong chơi (thêm)
+- **Quặng đố** (~14% quặng, có dấu ? vàng): đào tới nửa chừng hiện câu hỏi; đúng ngay thưởng ×4, đúng sau gợi ý ×2, bấm "Đào tiếp" thì đào bình thường.
+- **Ấp trứng thông minh**: trứng ấm tới 55% thì có câu đố; đúng thì trứng ấm nhanh hơn.
+- **Thử thách tiến hóa** lên bậc 4 và 5: 3 câu Toán/Tiếng Việt (khó hơn ở bậc 5), sai 2 lần thì đáp án sáng lên nên bé nào cũng qua được.
+- Giữ nguyên: cổng chắn đường, cho ăn, thám hiểm, nhiệm vụ ngày, tab Lớp học.
