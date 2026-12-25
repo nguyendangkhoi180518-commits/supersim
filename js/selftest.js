@@ -58,6 +58,11 @@ try{
 
  // 7b. thú tiến hóa đào mạnh hơn
  const o_=S.owned.rong.stage;S.owned.rong.stage=1;const p1=petStrike("rong"),r1=petRate("rong");S.owned.rong.stage=3;const p3=petStrike("rong"),r3=petRate("rong");S.owned.rong.stage=o_;ck("thú bậc 3 đào mạnh hơn bậc 1 (×2)",Math.abs(p3/p1-(.5+2*2*RAR[SP("rong").r].base*(1+.1*S.owned.rong.stars))/(.5+2*RAR[SP("rong").r].base*(1+.1*S.owned.rong.stars)))<1e-6&&p3>p1&&r3>r1);
+ // 7c. 5 bậc + thú mới + hình thật
+ S.owned.rong.stage=5;ck("bậc 5 đào mạnh hơn bậc 3",petStrike("rong")>p3&&evoNeed({stage:4,stars:0})>0&&evoNeed({stage:5,stars:0})===0);
+ ck("mọi loài có đủ 5 tên",SPECIES.every(x=>x.n.length===5));ck("có loài Huyền thoại",SPECIES.some(x=>x.r==="M"));
+ for(const sp of SPECIES)for(let st=1;st<=5;st++){const cc=document.createElement("canvas").getContext("2d");drawPet(cc,sp,st,50,90,80,{t:1})}
+ ck("vẽ được mọi loài ở cả 5 bậc",true);S.owned.rong.stage=o_;
  save();const sv=JSON.parse(localStorage.getItem(KEY));ck("lưu có grade/zone/lv",sv.grade===2&&sv.zone===1&&typeof sv.lv==="object");
 }catch(e){fail.push("EXC "+e.message+" @"+(e.stack||"").split("\n")[1])}
 document.title=(fail.length?"TEST FAIL: "+fail.join(" | "):"TEST OK "+log.length)+(fail.length?" (ok "+log.length+")":"");

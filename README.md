@@ -7,3 +7,8 @@ Không quảng cáo, không thu thập dữ liệu; tiến trình chỉ lưu tro
 - Bài Tiếng Việt do người soạn, nếu thấy sai hãy bấm "🚩 Báo lỗi bài này" trong câu hỏi.
 - Thiết kế: `THIET-KE.md`. Ngân hàng bài học: `NGAN-HANG-BAI-HOC.md`.
 - Chạy trên máy: `START-GAME.bat` (cần Python). Tự kiểm tra: mở `index.html#selftest=1&give=all`, tiêu đề trang báo `TEST OK`.
+
+## Cập nhật: 5 bậc tiến hóa, loài hiếm mới, nạp hình thật
+- Mỗi linh thú có **5 bậc** (MAXST trong js/data.js). Bậc 4 và 5 cần nhiều "tình bạn" hơn, đào mạnh hơn (bậc 5 = ×3), có hào quang; bậc 5 có vương miện sao.
+- Thêm độ hiếm **Huyền thoại** (màu hồng) và 6 loài mới: Điểu Cầu Vồng, Long Ngọc, Hổ Nguyệt, Hỏa Lân, Hươu Thần, Cá Chép Hóa Rồng. Hiện đang dùng hình tạm; thay bằng hình thật theo hướng dẫn trong js/art.js.
+- Nạp hình thật: bỏ PNG nền trong suốt 512x512 vào assets/pets/ tên `<id>-<bậc>.png`, rồi thêm tên vào ART_PETS trong js/art.js. Xem trước tất cả: mở xem-thu.html#s=5 (s = bậc 1..5).

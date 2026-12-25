@@ -26,13 +26,13 @@ function hint(m){$("#hint").textContent=m||"";$("#hint").style.opacity=m?1:0}
 
 // ---------- tính toán ----------
 const teamBonus=()=>S.team.reduce((a,id)=>{const p=S.owned[id];if(!p)return a;const sp=SP(id);return a+RAR[sp.r].base*(1+.5*(p.stage-1))*(1+.1*p.stars)},0);
-// sức đào của từng thú: độ hiếm × bậc (bậc 2 = ×1.5, bậc 3 = ×2) × sao; thú tiến hóa đào mạnh hơn và nhanh hơn
+// sức đào của từng thú: độ hiếm × bậc (bậc 2 = ×1.5, bậc 3 = ×2, bậc 4 = ×2.5, bậc 5 = ×3) × sao; thú tiến hóa đào mạnh hơn và nhanh hơn
 const petPow=id=>{const p=S.owned[id];if(!p)return 0;return RAR[SP(id).r].base*(1+.5*(p.stage-1))*(1+.1*p.stars)};
 const petStrike=id=>(1+S.pick)*ZONES[S.zone].mul*(.5+2*petPow(id));
 const fm1=n=>n<10?(Math.round(n*10)/10).toString().replace(".",","):fmt(n);
 const petRate=id=>1+.35*((S.owned[id]||{stage:1}).stage-1);
 const cpt=()=>(1+S.pick)*(1+teamBonus())*ZONES[S.zone].mul;
-const evoNeed=o=>o.stage===1?Math.max(3,5-o.stars):o.stage===2?Math.max(8,15-o.stars*2):0;
+const evoNeed=o=>o.stage===1?Math.max(3,5-o.stars):o.stage===2?Math.max(8,15-o.stars*2):o.stage===3?Math.max(12,22-o.stars*2):o.stage===4?Math.max(18,30-o.stars*2):0;
 const pickCost=()=>Math.floor(15*1.45**S.pick);
 const totalEggs=()=>S.eggs.reduce((a,b)=>a+b,0);
 const freeSlot=()=>{for(let i=0;i<S.nslots;i++)if(!S.slots[i])return i;return -1};
@@ -164,8 +164,8 @@ function drawMine(){drawCave();if(mine.obs)drawObs();else drawOre();
 const ht={sel:-1,wob:0,wobv:0,sq:0,clouds:Array.from({length:5},()=>({x:Math.random(),y:.08+Math.random()*.25,s:.7+Math.random()*.7,v:.01+Math.random()*.01}))};
 let ph=null; // đang nở
 const eggGeom=()=>({x:W/2,y:H*.3,size:Math.min(W*.44,H*.22)});
-function rollRarity(tier){const od=EGGS[tier].odds;let r=Math.random()*100,k=0,res="C";const ks=["C","R","E","L"];
- for(let i=0;i<4;i++){k+=od[i];if(r<k){res=ks[i];break}}
+function rollRarity(tier){const od=EGGS[tier].odds;let r=Math.random()*100,k=0,res="C";const ks=RARKEYS;
+ for(let i=0;i<5;i++){k+=od[i];if(r<k){res=ks[i];break}}
  if(res==="C"&&S.pity>=PITY-1)res="R";S.pity=res==="C"?S.pity+1:0;return res}
 function pickEgg(i){ht.sel=i;renderHatchUI();updateHint()}
 function placeEgg(tier){const i=freeSlot();if(i<0||S.eggs[tier]<=0){SFX.no();toast(i<0?"Hết ô ấp! Hãy mở thêm ô hoặc ấp xong trứng.":"Không còn trứng này");return}
@@ -189,12 +189,12 @@ function updateHatchSeq(dt){const P=ph,G=eggGeom();P.t+=dt;
  for(const sh of P.shells){sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.vy+=1100*dt;sh.rot+=sh.vr*dt}}
 function burstEgg(){const P=ph,G=eggGeom(),cols=["#ff7a9c","#ffd23f","#7dffb0","#5be3ff","#c76bff","#fff"];
  FX.hit(.14);FX.shake(.9);FX.white(1,"#fffbe0");
- const n={C:14,R:30,E:55,L:90}[P.rar];FX.confetti(G.x,G.y,n,cols);FX.stars(G.x,G.y,n/2,[RAR[P.rar].c,"#fff","#ffe58a"],520);
- if(P.rar==="L"||P.rar==="E")for(let i=0;i<3;i++)setTimeout(()=>{FX.confetti(rnd(W*.2,W*.8),H*.3,28,cols);FX.stars(W/2,H*.4,10,[RAR[P.rar].c,"#fff"],420)},250+i*300);
+ const n={C:14,R:30,E:55,L:90,M:140}[P.rar];FX.confetti(G.x,G.y,n,cols);FX.stars(G.x,G.y,n/2,[RAR[P.rar].c,"#fff","#ffe58a"],520);
+ if(P.rar==="L"||P.rar==="E"||P.rar==="M")for(let i=0;i<3;i++)setTimeout(()=>{FX.confetti(rnd(W*.2,W*.8),H*.3,28,cols);FX.stars(W/2,H*.4,10,[RAR[P.rar].c,"#fff"],420)},250+i*300);
  P.shells=[{half:0,x:G.x,y:G.y,vx:-170,vy:-420,rot:0,vr:-3},{half:1,x:G.x,y:G.y,vx:170,vy:-260,rot:0,vr:3}];
  const wasNew=!S.owned[P.sp.id];if(wasNew){S.owned[P.sp.id]={stage:1,stars:0,bond:0};S.newPets.push(P.sp.id);if(S.team.length<3)S.team.push(P.sp.id)}else S.owned[P.sp.id].stars++;
  S.opened++;dqAdd("hatch");S.slots[P.slot].done=true;ht.wob=0;ht.sq=0;
- if(P.rar==="L"||P.rar==="E")SFX.rare();else SFX.hatch();save();updateHUD()}
+ if(P.rar==="L"||P.rar==="E"||P.rar==="M")SFX.rare();else SFX.hatch();save();updateHUD()}
 function showResult(){const P=ph,sp=P.sp,rar=RAR[P.rar],el=EL[sp.el],ow=S.owned[sp.id];
  const r=$("#result");r.style.setProperty("--rc",rar.c);
  r.innerHTML='<div class="sheet">'+(P.isNew?'<div class="newtag">MỚI!</div>':'<div class="newtag" style="background:linear-gradient(#ffd23f,#f0a020);color:#4a2a00">Trùng! +1 ⭐</div>')+
@@ -255,9 +255,9 @@ function drawPen(dt){
  const arr=[...pen.pets].sort((a,b)=>a.y-b.y),base=Math.min(92,W*.21);
  for(const p of arr){const o=S.owned[p.id];if(!o)continue;const sc=penScale(p.y),sz=base*sc;
   if(pen.sel===p.id){g.fillStyle="rgba(255,255,255,.4)";g.beginPath();g.ellipse(p.x,p.y+2,sz*.6,sz*.15,0,0,TAU);g.fill();g.strokeStyle="#fff";g.lineWidth=3;g.setLineDash([6,5]);g.lineDashOffset=-time*14;g.beginPath();g.ellipse(p.x,p.y+2,sz*.62,sz*.17,0,0,TAU);g.stroke();g.setLineDash([])}
-  drawPet(g,SP(p.id),o.stage,p.x,p.y,sz,{t:time+SP(p.id).i,hop:p.hop,sq:p.sq,flip:p.dir<0,walk:p.walk,mood:p.mood,glow:SP(p.id).r==="L"});
+  drawPet(g,SP(p.id),o.stage,p.x,p.y,sz,{t:time+SP(p.id).i,hop:p.hop,sq:p.sq,flip:p.dir<0,walk:p.walk,mood:p.mood,glow:SP(p.id).r==="L"||SP(p.id).r==="M"});
   if(pen.sel===p.id){const sp=SP(p.id);g.font="900 14px 'Trebuchet MS',sans-serif";const nm=sp.n[o.stage-1],tw=g.measureText(nm).width+18;rr(p.x-tw/2,p.y-sz*1.55-4,tw,22,11);g.fillStyle="rgba(30,15,70,.88)";g.fill();g.strokeStyle=RAR[sp.r].c;g.lineWidth=2;g.stroke();g.fillStyle="#fff";g.textAlign="center";g.fillText(nm,p.x,p.y-sz*1.55+12)}}
-if(pen.feed&&S.owned[pen.feed.id]){const F=pen.feed,o=S.owned[F.id],sp=SP(F.id),big=Math.min(W*.46,H*.22);g.fillStyle="rgba(30,16,80,.42)";g.fillRect(-20,-20,W+40,H+40);F.t=Math.max(0,F.t-dt);F.hop=F.mood==="happy"&&F.t>0?Math.abs(Math.sin(F.t*9))*22:0;g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(W/2,H*.3+big*.5,big*.5,big*.12,0,0,TAU);g.fill();drawPet(g,sp,o.stage,W/2,H*.3+big*.5,big,{t:time,hop:F.hop,mood:F.mood,glow:sp.r==="L"})}
+if(pen.feed&&S.owned[pen.feed.id]){const F=pen.feed,o=S.owned[F.id],sp=SP(F.id),big=Math.min(W*.46,H*.22);g.fillStyle="rgba(30,16,80,.42)";g.fillRect(-20,-20,W+40,H+40);F.t=Math.max(0,F.t-dt);F.hop=F.mood==="happy"&&F.t>0?Math.abs(Math.sin(F.t*9))*22:0;g.fillStyle="rgba(0,0,0,.25)";g.beginPath();g.ellipse(W/2,H*.3+big*.5,big*.5,big*.12,0,0,TAU);g.fill();drawPet(g,sp,o.stage,W/2,H*.3+big*.5,big,{t:time,hop:F.hop,mood:F.mood,glow:sp.r==="L"||sp.r==="M"})}
  if(!pen.pets.length){g.font="900 20px 'Trebuchet MS',sans-serif";g.textAlign="center";g.fillStyle="rgba(40,20,90,.8)";g.fillText("Chuồng còn trống 🌱",W/2,H*.62)}}
 function tapPen(x,y){const base=Math.min(92,W*.21);let best=null,bd=1e9;
  for(const p of pen.pets){const sz=base*penScale(p.y),dx=x-p.x,dy=y-(p.y-sz*.55),d=Math.hypot(dx,dy);if(d<sz*.68&&d<bd){best=p;bd=d}}
@@ -289,12 +289,12 @@ function renderHatchUI(){const sl=$("#slots");sl.innerHTML="";
 function updateSlotBar(){const s=S.slots[ht.sel];if(!s)return;const e=document.querySelector('.slot[data-i="'+ht.sel+'"] .bar i');if(e)e.style.width=Math.min(100,s.warm/EGGS[s.tier].need*100)+"%"}
 function renderPetInfo(){const box=$("#petinfo"),id=pen.sel;
  if(!id||!S.owned[id]){const n=Object.keys(S.owned).length;box.innerHTML='<div class="row"><div style="flex:1"><b>Chuồng thú</b><div class="small">Linh thú đã có: '+n+'/'+SPECIES.length+(n?' · Chạm vào thú để xem, cho ăn và tiến hóa':' · Hãy ấp trứng đầu tiên!')+'</div></div><span style="font-size:30px">🏡</span></div>'+(S.team.length?'<div class="small" style="margin-top:6px">Đội đi đào: '+S.team.map(i=>SP(i).n[S.owned[i].stage-1]).join(", ")+'</div>':"");return}
- const sp=SP(id),o=S.owned[id],rar=RAR[sp.r],el=EL[sp.el],inTeam=S.team.includes(id),need=evoNeed(o),ready=o.stage<3&&o.bond>=need;
- const nxt=o.stage<3?(1+S.pick)*ZONES[S.zone].mul*(.5+2*RAR[sp.r].base*(1+.5*o.stage)*(1+.1*o.stars)):0,pw='<div class="small" style="margin-bottom:2px">⛏️ Sức đào: <b>'+fm1(petStrike(id))+' xu/lần</b>, nhanh ×'+petRate(id).toFixed(2)+(nxt?' · tiến hóa lên: <b style="color:#7dffb0">'+fm1(nxt)+' xu/lần</b>':' · mạnh nhất rồi!')+'</div>';
- const bar=pw+(o.stage>=3?'<div class="small">🌟 Đã tiến hóa tối đa!</div>':'<div class="small">💗 Tình bạn '+Math.min(o.bond,need)+'/'+need+(ready?" · Sẵn sàng tiến hóa!":" · cho ăn bằng bài học để tăng")+'</div><div class="bondbar'+(ready?" full":"")+'"><i style="width:'+Math.min(100,o.bond/need*100)+'%"></i></div>');
+ const sp=SP(id),o=S.owned[id],rar=RAR[sp.r],el=EL[sp.el],inTeam=S.team.includes(id),need=evoNeed(o),ready=o.stage<MAXST&&o.bond>=need;
+ const nxt=o.stage<MAXST?(1+S.pick)*ZONES[S.zone].mul*(.5+2*RAR[sp.r].base*(1+.5*o.stage)*(1+.1*o.stars)):0,pw='<div class="small" style="margin-bottom:2px">⛏️ Sức đào: <b>'+fm1(petStrike(id))+' xu/lần</b>, nhanh ×'+petRate(id).toFixed(2)+(nxt?' · tiến hóa lên: <b style="color:#7dffb0">'+fm1(nxt)+' xu/lần</b>':' · mạnh nhất rồi!')+'</div>';
+ const bar=pw+(o.stage>=MAXST?'<div class="small">🌟 Đã tiến hóa tối đa!</div>':'<div class="small">💗 Tình bạn '+Math.min(o.bond,need)+'/'+need+(ready?" · Sẵn sàng tiến hóa!":" · cho ăn bằng bài học để tăng")+'</div><div class="bondbar'+(ready?" full":"")+'"><i style="width:'+Math.min(100,o.bond/need*100)+'%"></i></div>');
  box.innerHTML='<div class="petcard"><div class="row"><div style="flex:1"><div style="font-size:20px;font-weight:900">'+sp.n[o.stage-1]+'</div><div class="chips"><span class="tag" style="color:'+rar.c+';border-color:'+rar.c+'">'+rar.n+'</span><span class="tag" style="color:'+el.c+';border-color:'+el.c+'">'+el.ico+' '+el.n+'</span></div></div>'+
- '<div style="text-align:right"><div class="dots">'+[1,2,3].map(i=>'<i class="'+(i<=o.stage?"on":"")+'"></i>').join("")+'</div><div class="small">Bậc '+o.stage+'/3</div><div class="stars">'+(o.stars?"⭐".repeat(Math.min(o.stars,6)):'<span class="small">Chưa có sao</span>')+'</div></div></div>'+bar+
- '<div class="row">'+(o.stage<3?'<button class="btn '+(ready?"y":"g")+' sm" id="btnFeed" style="flex:1.3">'+(ready?"✨ Tiến hóa!":"🍎 Cho ăn (giải đố)")+'</button>':'')+'<button class="btn '+(inTeam?"p":"")+' sm" id="btnTeam" style="flex:1">'+(inTeam?"Rút khỏi đội":"⭐ Vào đội")+'</button><button class="btn sm" id="btnView">👁</button></div></div>';
+ '<div style="text-align:right"><div class="dots">'+[1,2,3,4,5].map(i=>'<i class="'+(i<=o.stage?"on":"")+'"></i>').join("")+'</div><div class="small">Bậc '+o.stage+'/'+MAXST+'</div><div class="stars">'+(o.stars?"⭐".repeat(Math.min(o.stars,6)):'<span class="small">Chưa có sao</span>')+'</div></div></div>'+bar+
+ '<div class="row">'+(o.stage<MAXST?'<button class="btn '+(ready?"y":"g")+' sm" id="btnFeed" style="flex:1.3">'+(ready?"✨ Tiến hóa!":"🍎 Cho ăn (giải đố)")+'</button>':'')+'<button class="btn '+(inTeam?"p":"")+' sm" id="btnTeam" style="flex:1">'+(inTeam?"Rút khỏi đội":"⭐ Vào đội")+'</button><button class="btn sm" id="btnView">👁</button></div></div>';
  if($("#btnFeed"))$("#btnFeed").onclick=()=>ready?startEvo(id):feedPet(id);
  $("#btnTeam").onclick=()=>{if(inTeam)S.team=S.team.filter(x=>x!==id);else{if(S.team.length>=3){toast("Đội tối đa 3 linh thú!");SFX.no();return}S.team.push(id)}SFX.buy();save();renderPetInfo();renderMineUI();renderSkills(true)};
  $("#btnView").onclick=()=>openSpecies(id)}
@@ -304,11 +304,11 @@ function feedPet(id){if(quiz.open||evo||!S.owned[id])return;const o=S.owned[id],
   onSkip:()=>{pen.feed=null},onCancel:()=>{pen.feed=null},
   onSolved:res=>{const gotBond=!res.revealed;if(gotBond)o.bond++;const c=Math.round(lessonUnit()*(res.revealed?.1:res.first?.8:.4));gain(c);dqAdd("feed");
    pen.feed.mood="happy";pen.feed.t=1.2;const gx=W/2,gy=H*.3;FX.hearts(gx,gy,gotBond?8:3);FX.text(gx,gy-60,gotBond?"💗 +1 tình bạn":"Cùng cố gắng nhé!",gotBond?"#ff9ac0":"#d9c6ff",30);if(c>0)FX.text(gx,gy-20,"+"+fmt(c),"#ffe58a",24);SFX.pet();addCharge(res.first?.34:.15);
-   const need=evoNeed(o);if(o.stage<3&&o.bond>=need&&o.bond-1<need){FX.stars(gx,gy,18,["#ffe58a","#fff"],380);setTimeout(()=>toast("✨ "+sp.n[o.stage-1]+" sẵn sàng tiến hóa!"),500)}
+   const need=evoNeed(o);if(o.stage<MAXST&&o.bond>=need&&o.bond-1<need){FX.stars(gx,gy,18,["#ffe58a","#fff"],380);setTimeout(()=>toast("✨ "+sp.n[o.stage-1]+" sẵn sàng tiến hóa!"),500)}
    updateHUD();save();setTimeout(()=>{pen.feed=null;renderPetInfo()},1300)}})}
 // ---- tiến hóa ----
 let evo=null,evoC=null;
-function startEvo(id){const o=S.owned[id];if(!o||o.stage>=3||o.bond<evoNeed(o)||evo||quiz.open)return;evo={id,t:0,sw:false,from:o.stage};document.body.classList.add("inevo");pen.sel=id;SFX.swoosh();renderSkills(true)}
+function startEvo(id){const o=S.owned[id];if(!o||o.stage>=MAXST||o.bond<evoNeed(o)||evo||quiz.open)return;evo={id,t:0,sw:false,from:o.stage};document.body.classList.add("inevo");pen.sel=id;SFX.swoosh();renderSkills(true)}
 function updateEvo(dt){const E=evo;E.t+=dt;
  if(E.t<1.9){FX.shake(.05+E.t*.12);if(Math.random()<.4)FX.sparks(W/2+(Math.random()-.5)*160,H*.4+(Math.random()-.5)*160,1,"#fff2a0",140);if(Math.random()<.12)SFX.warm(E.t/1.9)}
  else if(!E.sw){E.sw=true;const o=S.owned[E.id],sp=SP(E.id);o.stage++;FX.hit(.12);FX.shake(.9);FX.white(1,"#fffbe0");FX.confetti(W/2,H*.4,80,["#ff7a9c","#ffd23f","#7dffb0","#5be3ff","#c76bff","#fff"]);FX.stars(W/2,H*.4,30,[EL[sp.el].c,"#fff","#ffe58a"],520);SFX.rare();save()}
@@ -338,13 +338,13 @@ function drawBookCards(){for(const b of bookCards){const x=b.cvs.getContext("2d"
 let viewer=null;
 function openSpecies(id){const sp=SP(id),own=!!S.owned[id],rar=RAR[sp.r],el=EL[sp.el];
  $("#box").innerHTML='<button class="x" onclick="closeModal()">✕</button><h2>'+(own?sp.n[0]:"???")+'</h2><div class="chips" style="justify-content:center"><span class="tag" style="color:'+rar.c+';border-color:'+rar.c+'">'+rar.n+'</span><span class="tag" style="color:'+el.c+';border-color:'+el.c+'">'+el.ico+' Hệ '+el.n+'</span></div>'+
- '<div class="three">'+[0,1,2].map(i=>'<div><canvas width="200" height="210" data-s="'+i+'"></canvas>'+(own?sp.n[i]:"???")+'<br><span class="small">Bậc '+(i+1)+'</span></div>').join("")+'</div>'+
+ '<div class="three">'+[0,1,2,3,4].map(i=>'<div><canvas width="200" height="210" data-s="'+i+'"></canvas>'+(own?sp.n[i]:"???")+'<br><span class="small">Bậc '+(i+1)+'</span></div>').join("")+'</div>'+
  '<p class="small">'+(own?sp.desc:"Hãy ấp trứng để gặp loài linh thú này!")+'</p>';
  $("#modal").classList.add("on");viewer={sp,own,cs:[...document.querySelectorAll("#box canvas")]};SFX.ui()}
 function closeModal(){$("#modal").classList.remove("on");viewer=null}
 $("#modal").addEventListener("pointerdown",e=>{if(e.target.id==="modal")closeModal()});
 window.closeModal=closeModal;
-function drawViewer(){if(!viewer)return;viewer.cs.forEach((c,i)=>{const x=c.getContext("2d");x.clearRect(0,0,200,210);drawPet(x,viewer.sp,i+1,100,180,i===2?92:100,{t:time,mood:i===1?"happy":"normal"});
+function drawViewer(){if(!viewer)return;viewer.cs.forEach((c,i)=>{const x=c.getContext("2d");x.clearRect(0,0,200,210);drawPet(x,viewer.sp,i+1,100,180,i>=2?92:100,{t:time,mood:i===1?"happy":"normal"});
  if(!viewer.own){x.globalCompositeOperation="source-atop";x.fillStyle="#12082a";x.fillRect(0,0,200,210);x.globalCompositeOperation="source-over"}})}
 // ---- cài đặt ----
 const pctS=k=>S.stat[k]&&S.stat[k][1]?Math.round(S.stat[k][0]/S.stat[k][1]*100)+"%":"–";
@@ -385,7 +385,7 @@ cv.addEventListener("pointerdown",e=>{const r=cv.getBoundingClientRect(),x=e.cli
 function init(){
  const h=new URLSearchParams(location.hash.slice(1));
  S.slots=S.slots.map(x=>x&&x.done?null:x);
- if(h.get("give")==="all"){SPECIES.forEach((s,i)=>{S.owned[s.id]={stage:1+(i%3),stars:i%4,bond:0}});S.team=["rong","meo","tho"]}
+ if(h.get("give")==="all"){SPECIES.forEach((s,i)=>{S.owned[s.id]={stage:1+(i%5),stars:i%4,bond:0}});S.team=["rong","meo","tho"]}
  if(h.get("coins"))S.coins=+h.get("coins");
  if(h.get("eggs"))S.eggs=h.get("eggs").split(",").map(Number);
  if(h.get("grade")){S.grade=+h.get("grade");S.gset=1}

@@ -1,4 +1,5 @@
-// Dữ liệu game: hệ, độ hiếm, trứng, 15 loài linh thú
+// Dữ liệu game: hệ, độ hiếm, trứng, linh thú (5 bậc tiến hóa)
+const MAXST=5; // số bậc tiến hóa tối đa
 const EL={
  da:{n:"Đá",c:"#c9a06a",ico:"⛰️"},
  kim:{n:"Kim",c:"#ffcf3f",ico:"⚙️"},
@@ -9,13 +10,15 @@ const RAR={
  C:{n:"Thường",c:"#b9c2d6",base:.25},
  R:{n:"Hiếm",c:"#5aa4ff",base:.5},
  E:{n:"Sử thi",c:"#c76bff",base:1},
- L:{n:"Thần thoại",c:"#ffb43a",base:2}};
+ L:{n:"Thần thoại",c:"#ffb43a",base:2},
+ M:{n:"Huyền thoại",c:"#ff6ad5",base:4}};
+const RARKEYS=["C","R","E","L","M"];
 // trứng: giá, số lần chạm để ấp, tỉ lệ ra thú [C,R,E,L]
 const EGGS=[
- {n:"Trứng Thường",cost:60,need:20,odds:[70,25,4.5,.5]},
- {n:"Trứng Bạc",cost:600,need:32,odds:[40,42,15,3]},
- {n:"Trứng Vàng",cost:6000,need:46,odds:[15,40,33,12]},
- {n:"Trứng Cầu Vồng",cost:60000,need:60,odds:[0,30,45,25]}];
+ {n:"Trứng Thường",cost:60,need:20,odds:[70,25,4.5,.5,0]},
+ {n:"Trứng Bạc",cost:600,need:32,odds:[40,42,15,3,0]},
+ {n:"Trứng Vàng",cost:6000,need:46,odds:[15,40,33,11.5,.5]},
+ {n:"Trứng Cầu Vồng",cost:60000,need:60,odds:[0,30,44,24,2]}];
 const PITY=10; // sau 10 trứng không ra Hiếm trở lên thì quả tiếp theo chắc chắn Hiếm
 
 // pal: m=màu thân, l=sáng, d=tối, o=viền, b=bụng, in=trong tai/má
@@ -75,3 +78,34 @@ const ZONES=[
  {n:"Núi Băng Giá",mul:6,cost:25000,minLvl:2,ob:{n:"Tường băng",ico:"🧊",c:"#8fd8ff"},bg:["#1d3a68","#12264a","#0a1630"],gr:["#6a9ad0","#4a74a8","#233a68"],line:"#bfe4ff",far:"#17335c",mote:"#e0f4ff",bgc:["#bfe4ff","#9ad0ff","#ffffff","#d0a8ff"],ores:[{c:"#9ab4d0",cr:["#bfe8ff","#ffffff"]},{c:"#8aa4c8",cr:["#9ad0ff","#d0e8ff"]}]},
  {n:"Hồ Dung Nham",mul:15,cost:300000,minLvl:2,ob:{n:"Dòng nham thạch",ico:"🌋",c:"#ff6a3a"},bg:["#4a1414","#2e0c10","#1a0608"],gr:["#8a3a2a","#5a2018","#2a0e0c"],line:"#ff9a4a",far:"#3a1010",mote:"#ffc88a",bgc:["#ff9a4a","#ffcf3f","#ff6a6a","#ffe066"],ores:[{c:"#8a5a4a",cr:["#ff9a7a","#ffcf8a"]},{c:"#7a4a3a",cr:["#ffb347","#ff7a5a"]}]},
  {n:"Thiên Hà Hư Không",mul:40,cost:4000000,minLvl:3,ob:{n:"Cổng hư không",ico:"🔮",c:"#9a6aff"},bg:["#1a0f4a","#0e0830","#060318"],gr:["#4a3a9a","#2a2070","#120c38"],line:"#b08aff",far:"#150c3e",mote:"#ffffff",bgc:["#b08aff","#ff8ad0","#8ad0ff","#ffffff"],ores:[{c:"#6a5a9a",cr:["#d0a8ff","#ff9ae0"]},{c:"#5a4a8a",cr:["#8ad0ff","#ffe58a"]}]}];
+
+// ---- Bậc 4 và 5 của 15 loài gốc: tên ----
+const NAME45={soi:["Thạch Tướng","Sơn Hà Thạch Thần"],gau:["Gấu Chiến Sơn","Gấu Chúa Cửu Sơn"],rua:["Quy Vương Ngọc","Huyền Quy Thiên Địa"],
+ meo:["Thần Tài Miêu","Kim Miêu Thiên Tử"],chuot:["Chuột Triệu Phú","Thử Vương Vạn Bảo"],ga:["Kim Phượng Vương","Thái Dương Phượng"],
+ tho:["Thỏ Nguyệt Tinh","Nguyệt Thố Tiên Tử"],cao:["Cửu Vĩ Băng Hà","Thiên Hồ Tuyết Quang"],sua:["Sứa Dải Ngân Hà","Hải Hậu Tinh Vân"],
+ rong:["Viêm Long","Chúa Tể Hỏa Long"],soc:["Sóc Núi Lửa","Hỏa Sơn Thần Sóc"],chim:["Phượng Hoàng Lửa","Bất Tử Hỏa Phượng"],
+ ma:["Ma Tinh Vân","Dạ Quang Linh Tôn"],cu:["Cú Tinh Tú","Thần Cú Vũ Trụ"],ngua:["Kỳ Lân Tinh Hà","Thái Cực Kỳ Lân"]};
+SPECIES.forEach(s=>{if(NAME45[s.id])s.n=s.n.concat(NAME45[s.id])});
+
+// ---- Linh thú mới (hiếm): đang dùng hình tạm bằng canvas, sẽ thay bằng hình thật trong assets/pets/ (xem js/art.js) ----
+const NEWSP=[
+ {id:"cauvong",n:["Điểu Sắc","Điểu Vân","Điểu Hà","Cửu Sắc Điểu","Thần Điểu Cầu Vồng"],el:"pl",r:"M",
+  pal:{m:"#ffd0ec",l:"#fff0fa",d:"#b8a0f0",o:"#7a58b8",b:"#ffffff",in:"#9ae0ff"},look:{bw:.96,bh:.96,ears:"none",tail:"none"},
+  desc:"Chim thần của cầu vồng. Mỗi sải cánh để lại một dải màu lấp lánh."},
+ {id:"longngoc",n:["Long Ngọc Con","Ngọc Long","Thanh Long Ngọc","Long Vương Ngọc","Thiên Long Ngọc Hoàng"],el:"hk",r:"M",
+  pal:{m:"#7ae8d0",l:"#c8fff0",d:"#38a890",o:"#1a5a50",b:"#e8fff8",in:"#b8f0ff"},look:{bw:.97,bh:.92,ears:"none",tail:"dragon"},
+  desc:"Rồng nhỏ làm từ ngọc bích. Tiếng gầm của nó nghe như tiếng chuông gió."},
+ {id:"baoho",n:["Hổ Bạc Con","Bạch Hổ","Hổ Nguyệt","Nguyệt Hổ Vương","Thần Hổ Ánh Trăng"],el:"kim",r:"L",
+  pal:{m:"#f4f0e8",l:"#ffffff",d:"#c8c0b0",o:"#6a6050",b:"#ffffff",in:"#ffb6c6"},look:{bw:1.02,bh:.9,ears:"cat",tail:"fluffy"},
+  desc:"Hổ trắng có sọc ánh bạc, đi dưới trăng không để lại tiếng động."},
+ {id:"hoalan",n:["Lân Than","Hỏa Lân","Viêm Lân","Hỏa Lân Vương","Thần Lân Dung Nham"],el:"lua",r:"L",
+  pal:{m:"#ff9a6a",l:"#ffd0a0",d:"#d0502a",o:"#7a2a14",b:"#ffe6c0",in:"#ffb6c6"},look:{bw:1,bh:.92,ears:"cat",tail:"mane"},
+  desc:"Lân con có bờm lửa ấm áp, bước chân nở ra những đóa hoa lửa."},
+ {id:"loc",n:["Hươu Nụ","Hươu Hoa","Lộc Thần","Lộc Vương Rừng Xanh","Sơn Lộc Thiên Thần"],el:"da",r:"E",
+  pal:{m:"#e8c890",l:"#fff0cc",d:"#b88a52",o:"#6a4a22",b:"#fff6e0",in:"#ffb6c6"},look:{bw:.94,bh:.96,ears:"round",tail:"none"},
+  desc:"Hươu con có cặp sừng nở hoa theo mỗi mùa."},
+ {id:"cachep",n:["Cá Chép Vàng","Cá Chép Ngọc","Lý Ngư","Ngư Long","Thần Ngư Vượt Long Môn"],el:"kim",r:"E",
+  pal:{m:"#ffb347",l:"#ffe0a0",d:"#e0702a",o:"#8a3a10",b:"#fff2d0",in:"#ffb6c6"},look:{bw:1,bh:.88,ears:"none",tail:"none",kind:"jelly"},
+  desc:"Chú cá chép vượt được cả thác cao, rồi hóa thành rồng."}];
+NEWSP.forEach(s=>SPECIES.push(s));
+SPECIES.forEach((s,i)=>{s.i=i});

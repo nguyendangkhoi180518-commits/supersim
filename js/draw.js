@@ -1,4 +1,4 @@
-// Vẽ linh thú và trứng bằng canvas: tròn mềm, dễ thương, 3 bậc tiến hóa
+// Vẽ linh thú và trứng bằng canvas: tròn mềm, dễ thương, 5 bậc tiến hóa
 const TAU=Math.PI*2;
 function ell(g,x,y,rx,ry,fill,stroke,lw,rot){g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),rot||0,0,TAU);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}}
 function poly(g,pts,fill,stroke,lw){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineJoin="round";g.strokeStyle=stroke;g.lineWidth=lw||2;g.stroke()}}
@@ -98,7 +98,7 @@ sua:{
  mid(c){const{g,R,bh}=c;for(const[x,y,r]of[[-.4,-.4,.1],[.3,-.55,.07],[.5,-.1,.08]])ell(g,R*x,R*bh*y,R*r,R*r,"rgba(255,255,255,.55)",null)},
  top(c){const{g,R,st,t}=c;if(st>=2)sparkleRing(g,R,t,"#fff",st>=3?8:4,1.3)}},
 rong:{
- back(c){const{g,R,bw,P,st,t}=c;const k=[.55,.85,1.3][st-1];
+ back(c){const{g,R,bw,P,st,t}=c;const k=[.55,.85,1.3,1.45,1.6][st-1];
   for(const s of[-1,1])batWing(g,s,s*R*.55,-R*.15,R*k,-.5+(st>=3?-.1:0),st>=3?"#ffd070":"#ff9a7a",st>=3?"#ff4a2a":"#d04a3a",P.o,c.t);
   g.save();g.translate(R*bw*.8,R*.45);g.rotate(-.3+Math.sin(t*3)*.12);g.fillStyle=P.m;g.strokeStyle=P.o;g.lineWidth=R*.06;g.beginPath();g.moveTo(0,-R*.2);g.quadraticCurveTo(R*.7,-R*.1,R*.85,-R*.45);g.quadraticCurveTo(R*.55,R*.1,0,R*.22);g.closePath();g.fill();g.stroke();
   flame(g,R*.88,-R*.42,R*.13,R*(.3+st*.12),t,1);g.restore();
@@ -109,7 +109,7 @@ rong:{
   if(st>=3){flame(g,0,-R*bh-R*.12,R*.12,R*.4,t,2);sparkleRing(g,R,t,"#ffd070",6,1.5)}}},
 soc:{
  back(c){const{g,R,bw,P,st,t}=c;g.save();g.translate(R*bw*.7,R*.35);g.rotate(Math.sin(t*2)*.06);
-  const sz=[1,1.2,1.4][st-1];ell(g,R*.25,-R*.55*sz,R*.45*sz,R*.85*sz,P.m,P.o,R*.06,.3);ell(g,R*.28,-R*.5*sz,R*.25*sz,R*.6*sz,P.l,null,0,.3);
+  const sz=[1,1.2,1.4,1.55,1.7][st-1];ell(g,R*.25,-R*.55*sz,R*.45*sz,R*.85*sz,P.m,P.o,R*.06,.3);ell(g,R*.28,-R*.5*sz,R*.25*sz,R*.6*sz,P.l,null,0,.3);
   flame(g,R*.6*sz,-R*1.15*sz,R*.17*sz,R*.5*sz,t,0);g.restore()},
  mid(c){const{g,R,bw,bh,P}=c;ell(g,0,R*bh*.28,R*.28,R*.22,P.b,null);for(const s of[-1,1])ell(g,s*R*bw*.55,R*bh*.3,R*.17,R*.12,"rgba(255,255,255,.35)",null);
   ell(g,0,R*bh*.85,R*.13,R*.16,"#b8783a","#6a4018",R*.03);ell(g,0,R*bh*.75,R*.15,R*.07,"#8a5424","#6a4018",R*.03)},
@@ -149,7 +149,7 @@ ngua:{
 
 // ---- vẽ một linh thú. gx,gy = điểm chạm đất, size = đường kính cơ sở ----
 function drawPet(g,sp,stage,gx,gy,size,o){
- o=o||{};const t=o.t||0,L=sp.look,P=sp.pal,st=stage;const R=size*[.84,1,1.14][st-1]/2,bw=L.bw,bh=L.bh;
+ o=o||{};const t=o.t||0,L=sp.look,P=sp.pal,st=stage;const R=size*[.84,1,1.14,1.24,1.34][st-1]/2,bw=L.bw,bh=L.bh;
  const float=(L.kind==="jelly"||L.kind==="ghost");
  const hop=o.hop||0,sq=o.sq||0,breathe=Math.sin(t*2.2+sp.i)*.022;
  const fl=float?Math.sin(t*2+sp.i)*R*.08+R*.28:0;
@@ -159,8 +159,10 @@ function drawPet(g,sp,stage,gx,gy,size,o){
  // bóng
  g.save();g.globalAlpha=.26*Math.max(.35,1-(hop+fl)/(R*2.2));g.fillStyle="#000";g.beginPath();g.ellipse(gx,gy+2,R*bw*(.95-.1*Math.min(1,(hop+fl)/R)),R*.15,0,0,TAU);g.fill();g.restore();
  // hào quang bậc 3 / thần thoại
- if(st>=3||o.glow){const gc=EL[sp.el].c,rr=R*(st>=3?2.1:1.7),cy2=footY-R*bh;const gr=g.createRadialGradient(gx,cy2,R*.3,gx,cy2,rr);gr.addColorStop(0,gc+"88");gr.addColorStop(1,gc+"00");g.fillStyle=gr;g.fillRect(gx-rr,cy2-rr,rr*2,rr*2)}
+ if(st>=3||o.glow){const gc=EL[sp.el].c,rr=R*(st>=5?2.7:st>=4?2.4:st>=3?2.1:1.7),cy2=footY-R*bh;const gr=g.createRadialGradient(gx,cy2,R*.3,gx,cy2,rr);gr.addColorStop(0,gc+"88");gr.addColorStop(1,gc+"00");g.fillStyle=gr;g.fillRect(gx-rr,cy2-rr,rr*2,rr*2)}
  g.translate(gx,footY);g.scale(sx,sy);g.translate(0,-R*bh);
+ const art=petArt(sp.id,st);
+ if(art){const dw=R*2.7;g.drawImage(art,-dw/2,R*bh+R*.06-dw,dw,dw);tierFx(g,R,bh,st,t,sp);g.restore();return}
  const c={g,R,bw,bh,P,st,t,sp};const X=SPX[sp.id]||{};
  g.lineJoin="round";g.lineCap="round";
  if(X.back)X.back(c);
@@ -171,7 +173,16 @@ function drawPet(g,sp,stage,gx,gy,size,o){
  if(X.mid)X.mid(c);
  drawFace(g,R,bw,bh,P,sp,t,o);
  if(X.top)X.top(c);
+ tierFx(g,R,bh,st,t,sp);
  g.restore()}
+// hiệu ứng chung cho bậc 4 và 5 (giữ cả khi đã có hình thật)
+function tierFx(g,R,bh,st,t,sp){if(st<4)return;const gc=EL[sp.el].c;
+ sparkleRing(g,R,t,st>=5?"#fff6b0":gc,st>=5?10:7,st>=5?1.7:1.5);
+ if(st>=5){g.save();g.translate(0,-R*bh*1.12);
+  const cols=["#ff7a9c","#ffd23f","#7dffb0","#5be3ff","#c76bff"];
+  for(let i=0;i<5;i++){const x=(i-2)*R*.26;star(g,x,-R*.1+Math.abs(i-2)*R*.05,R*.12+(i===2?R*.06:0),Math.sin(t*2+i)*.2,cols[i])}
+  g.strokeStyle="rgba(255,246,176,.9)";g.lineWidth=R*.05;g.beginPath();g.ellipse(0,R*.2,R*.6,R*.12,0,0,TAU);g.stroke();g.restore()}
+ else{g.save();g.globalAlpha=.9;g.strokeStyle=gc;g.lineWidth=R*.05;g.beginPath();g.ellipse(0,-R*bh*1.1,R*.45,R*.1,0,0,TAU);g.stroke();g.restore()}}
 function drawEars(g,R,L,P,st){const ex=R*L.bw*.6,ey=-R*L.bh*.74,lw=R*.06;if(!L.ears||L.ears==="none"||L.ears==="tuft"&&false)return;
  for(const s of[-1,1]){g.save();g.translate(s*ex,ey);
   if(L.ears==="cat"){g.rotate(s*.38);poly(g,[[-R*.22,R*.16],[R*.22,R*.16],[0,-R*.4]],P.m,P.o,lw);poly(g,[[-R*.11,R*.1],[R*.11,R*.1],[0,-R*.22]],P.in,null)}

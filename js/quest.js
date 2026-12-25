@@ -44,7 +44,7 @@ function trekDone(){trek.busy=false;trekUI()}
 function trekEvent(){const nd=trek.nodes[trek.i],z=trek.z,u=trekUnit(z),X=W*.3,Y=H*.5;nd.done=true;
  if(nd.t==="chest"){const c=trekCoins(u*3*(hasEl("da")?1.2:1));FX.text(X,Y,"+"+fmt(c),"#ffe58a",36);FX.stars(X,Y,12,["#ffe58a","#fff"],320);setTimeout(trekDone,700)}
  else if(nd.t==="egg"){trekEgg(z>=2&&Math.random()<.4?1:0);FX.text(X,Y,"Nhặt được trứng!","#fff",30);setTimeout(trekDone,900)}
- else if(nd.t==="friend"){const ids=S.team.filter(id=>S.owned[id]&&S.owned[id].stage<3);if(ids.length){const id=choice(ids),k=hasEl("da")?2:1;S.owned[id].bond+=k;trek.res.bond+=k;FX.hearts(X,Y-40,8);FX.text(X,Y-80,"💗 "+SP(id).n[S.owned[id].stage-1]+" +"+k+" tình bạn","#ff9ac0",24)}else{const c=trekCoins(u*1.5);FX.text(X,Y,"+"+fmt(c),"#ffe58a",30)}SFX.pet();setTimeout(trekDone,1000)}
+ else if(nd.t==="friend"){const ids=S.team.filter(id=>S.owned[id]&&S.owned[id].stage<MAXST);if(ids.length){const id=choice(ids),k=hasEl("da")?2:1;S.owned[id].bond+=k;trek.res.bond+=k;FX.hearts(X,Y-40,8);FX.text(X,Y-80,"💗 "+SP(id).n[S.owned[id].stage-1]+" +"+k+" tình bạn","#ff9ac0",24)}else{const c=trekCoins(u*1.5);FX.text(X,Y,"+"+fmt(c),"#ffe58a",30)}SFX.pet();setTimeout(trekDone,1000)}
  else if(nd.t==="rest"){addCharge(.5);FX.hearts(X,Y-40,6);FX.text(X,Y-60,"Nghỉ ngơi · nạp kỹ năng","#8fe8ff",26);SFX.pet();setTimeout(trekDone,900)}
  else if(nd.t==="quiz"){nd.done=false;openQuiz({subj:"mix",minLvl:ZONES[z].minLvl,prog:"Cổng đố · thám hiểm",skipText:hasEl("lua")?"🔥 Đốt cổng (nửa thưởng)":"Đi đường vòng",
    onSkip:()=>{nd.done=true;if(hasEl("lua")){const c=trekCoins(u*1);FX.text(X,Y,"Đốt cổng! +"+fmt(c),"#ff9a4a",28)}trekDone()},onCancel:()=>{trek.busy=false},
