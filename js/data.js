@@ -109,3 +109,9 @@ const NEWSP=[
   desc:"Chú cá chép vượt được cả thác cao, rồi hóa thành rồng."}];
 NEWSP.forEach(s=>SPECIES.push(s));
 SPECIES.forEach((s,i)=>{s.i=i});
+ZONES.push(
+ {n:"Rừng Nấm Phát Quang",mul:100,cost:60000000,minLvl:3,fall:false,ob:{n:"Nấm khổng lồ",ico:"🍄",c:"#d9508a"},bg:["#2a0f4a","#1a0a36","#0e0522"],gr:["#8a3a9a","#5a2070","#2a0e3c"],line:"#ff7ad9",far:"#240c44",mote:"#ffb8f0",bgc:["#ff7ad9","#7affd9","#ffe066","#9a7aff"],ores:[{c:"#d8a0e0",cr:["#ff9ae8","#9affd9"]},{c:"#c890d0",cr:["#ffe58a","#ff7ad9"]}]},
+ {n:"Sa Mạc Vàng Kim",mul:250,cost:800000000,minLvl:3,fall:true,ob:{n:"Bão cát",ico:"🌪️",c:"#d9a85a"},bg:["#4a2a60","#a84a58","#f08a4a"],gr:["#d9a85a","#b8843a","#7a5224"],line:"#ffe29a",far:"#8a4a50",mote:"#fff0b0",bgc:["#ffd23f","#ffb347","#ff7a5a","#fff2a0"],ores:[{c:"#b89a5a",cr:["#ffe066","#fff2a0"]},{c:"#a8884a",cr:["#ffd23f","#ff9a3a"]}]},
+ {n:"Đáy Biển San Hô",mul:650,cost:12000000000,minLvl:3,fall:false,ob:{n:"San hô gai",ico:"🪸",c:"#ff7a9a"},bg:["#0a4a7a","#0a3560","#061f3c"],gr:["#c8a878","#8a7050","#4a3a28"],line:"#8af0ff",far:"#0a3a66",mote:"#d0f4ff",bgc:["#5be3ff","#ff9ac8","#ffe066","#8affc0"],ores:[{c:"#f0b0c0",cr:["#ffc8e0","#ffffff"]},{c:"#a8e0ec",cr:["#5be3ff","#c8fff0"]}]},
+ {n:"Thành Phố Mây Kẹo",mul:1600,cost:200000000000,minLvl:3,fall:true,ob:{n:"Cổng kẹo mút",ico:"🍭",c:"#ff6ab0"},bg:["#c870d8","#a458c8","#7a3ca8"],gr:["#ffd0e8","#f0a0d0","#c070b0"],line:"#ffffff",far:"#b868c8",mote:"#ffffff",bgc:["#ff7ac8","#7ae8ff","#fff07a","#a0ff9a"],ores:[{c:"#ffc0dc",cr:["#fff07a","#ffffff"]},{c:"#c8b0ff",cr:["#7ae8ff","#ff9ad8"]}]},
+ {n:"Tinh Cầu Cầu Vồng",mul:4000,cost:3000000000000,minLvl:3,fall:false,ob:{n:"Cổng cầu vồng",ico:"🌈",c:"#c76bff"},bg:["#3a1a8a","#5a2aa0","#2a1070"],gr:["#6a4ac8","#4a2a98","#2a1468"],line:"#fff0a0",far:"#4a2a98",mote:"#ffffff",bgc:["#ff7a9c","#ffd23f","#7dffb0","#5be3ff"],ores:[{c:"#8a7ac8",cr:["#ff7a9c","#ffd23f"]},{c:"#7a8ac8",cr:["#7dffb0","#5be3ff"]}]});

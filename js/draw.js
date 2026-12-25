@@ -162,7 +162,7 @@ function drawPet(g,sp,stage,gx,gy,size,o){
  if(st>=3||o.glow){const gc=EL[sp.el].c,rr=R*(st>=5?2.7:st>=4?2.4:st>=3?2.1:1.7),cy2=footY-R*bh;const gr=g.createRadialGradient(gx,cy2,R*.3,gx,cy2,rr);gr.addColorStop(0,gc+"88");gr.addColorStop(1,gc+"00");g.fillStyle=gr;g.fillRect(gx-rr,cy2-rr,rr*2,rr*2)}
  g.translate(gx,footY);g.scale(sx,sy);g.translate(0,-R*bh);
  const art=petArt(sp.id,st);
- if(art){const dw=R*2.7;g.drawImage(art,-dw/2,R*bh+R*.06-dw,dw,dw);tierFx(g,R,bh,st,t,sp);g.restore();return}
+ if(art){const dw=R*2.7;g.drawImage(art,-dw/2,R*bh+R*.06-dw,dw,dw);tierFx(g,R,bh,st,t,sp,true);g.restore();return}
  const c={g,R,bw,bh,P,st,t,sp};const X=SPX[sp.id]||{};
  g.lineJoin="round";g.lineCap="round";
  if(X.back)X.back(c);
@@ -176,8 +176,9 @@ function drawPet(g,sp,stage,gx,gy,size,o){
  tierFx(g,R,bh,st,t,sp);
  g.restore()}
 // hiệu ứng chung cho bậc 4 và 5 (giữ cả khi đã có hình thật)
-function tierFx(g,R,bh,st,t,sp){if(st<4)return;const gc=EL[sp.el].c;
+function tierFx(g,R,bh,st,t,sp,art){if(st<4)return;const gc=EL[sp.el].c;
  sparkleRing(g,R,t,st>=5?"#fff6b0":gc,st>=5?10:7,st>=5?1.7:1.5);
+ if(art)return;
  if(st>=5){g.save();g.translate(0,-R*bh*1.12);
   const cols=["#ff7a9c","#ffd23f","#7dffb0","#5be3ff","#c76bff"];
   for(let i=0;i<5;i++){const x=(i-2)*R*.26;star(g,x,-R*.1+Math.abs(i-2)*R*.05,R*.12+(i===2?R*.06:0),Math.sin(t*2+i)*.2,cols[i])}

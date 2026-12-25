@@ -116,9 +116,10 @@ function drawCave(){const zn=ZONES[S.zone];
  mine.bgc.forEach((c,i)=>{const col=zn.bgc[i%4],x=c.x*W,y=c.y*H,s=c.s*H*.05;const gl=g.createRadialGradient(x,y,2,x,y,s*3.2);gl.addColorStop(0,col+"55");gl.addColorStop(1,col+"00");g.fillStyle=gl;g.fillRect(x-s*3.2,y-s*3.2,s*6.4,s*6.4);crystal(g,x,y,s*.5,s*1.1,Math.sin(c.x*9)*.4,col,0)});
  g.fillStyle=zn.bg[2];g.beginPath();g.moveTo(0,0);for(let x=0;x<=W;x+=W/9){g.lineTo(x,H*(.03+((x*13)%7)*.012));g.lineTo(x+W/18,H*(.09+((x*7)%5)*.016))}g.lineTo(W,0);g.closePath();g.fill();
  g.fillStyle=zn.far;g.beginPath();g.moveTo(0,groundY());for(let x=0;x<=W+20;x+=20)g.lineTo(x,groundY()-H*(.05+Math.abs(Math.sin(x*.018))*.06+Math.abs(Math.sin(x*.045))*.03));g.lineTo(W,groundY());g.closePath();g.fill();
- for(const m of mine.motes){m.y-=m.v*.016;if(m.y<0)m.y=1;g.globalAlpha=.25+.25*Math.sin(time*2+m.ph);g.fillStyle=zn.mote;g.beginPath();g.arc(((m.x+Math.sin(time*.4+m.ph)*.03)%1)*W,m.y*H,m.s,0,TAU);g.fill()}g.globalAlpha=1;
+ drawDecor(true);
+ for(const m of mine.motes){if(zn.fall){m.y+=m.v*.016*1.8;if(m.y>1)m.y=0}else{m.y-=m.v*.016;if(m.y<0)m.y=1}g.globalAlpha=.25+.25*Math.sin(time*2+m.ph);g.fillStyle=zn.mote;g.beginPath();g.arc(((m.x+Math.sin(time*.4+m.ph)*.03)%1)*W,m.y*H,m.s,0,TAU);g.fill()}g.globalAlpha=1;
  const gy=groundY();const dg=g.createLinearGradient(0,gy,0,H);dg.addColorStop(0,zn.gr[0]);dg.addColorStop(.12,zn.gr[1]);dg.addColorStop(1,zn.gr[2]);g.fillStyle=dg;g.fillRect(-20,gy,W+40,H);
- g.fillStyle=zn.line;g.fillRect(-20,gy,W+40,5);
+ g.fillStyle=zn.line;g.fillRect(-20,gy,W+40,5);drawDecor(false);
  for(let i=0;i<14;i++){const x=((i*97)%100)/100*W,y=gy+H*(.04+((i*53)%30)/100*.4);ell(g,x,y,8+(i%4)*4,4+(i%3)*2,"rgba(255,255,255,.06)",null)}}
 function drawObs(){const ob=mine.obs,G=oreGeom(),z=ZONES[S.zone],R=G.s,pop=easeBack(Math.min(1,ob.pop)),sh=ob.pop>=1&&!quiz.open?Math.sin(time*9)*R*.01:0;
  const base=G.cy+R*.95;g.save();g.translate(G.cx+sh,base);g.scale(Math.max(.01,pop),Math.max(.01,pop));g.translate(-G.cx,-base);
@@ -129,6 +130,11 @@ function drawObs(){const ob=mine.obs,G=oreGeom(),z=ZONES[S.zone],R=G.s,pop=easeB
  else if(S.zone===1){g.strokeStyle="rgba(20,90,40,.7)";g.lineWidth=R*.07;for(let i=0;i<5;i++){g.beginPath();g.moveTo(x+w*(i+.3)/5,y);for(let k=1;k<=6;k++)g.lineTo(x+w*(i+.3)/5+Math.sin(k*1.7+i+time)*R*.12,y+hh*k/6);g.stroke()}}
  else if(S.zone===2){g.fillStyle="rgba(255,255,255,.35)";for(let i=0;i<4;i++){g.beginPath();g.moveTo(x+w*(.1+i*.25),y);g.lineTo(x+w*(.25+i*.25),y);g.lineTo(x+w*(.05+i*.25),y+hh);g.lineTo(x-w*.1+w*i*.25,y+hh);g.fill()}}
  else if(S.zone===3){g.strokeStyle="rgba(255,220,90,"+(.6+.3*Math.sin(time*4))+")";g.lineWidth=R*.06;for(let i=0;i<4;i++){g.beginPath();g.moveTo(x+w*(.15+i*.22),y);g.lineTo(x+w*(.3+i*.2),y+hh*.4);g.lineTo(x+w*(.2+i*.22),y+hh*.7);g.lineTo(x+w*(.35+i*.2),y+hh);g.stroke()}}
+ else if(S.zone===5){g.fillStyle="rgba(255,255,255,.55)";for(let i=0;i<7;i++){g.beginPath();g.arc(x+w*pr(i,1),y+hh*pr(i,2),R*(.08+pr(i,3)*.12),0,TAU);g.fill()}}
+ else if(S.zone===6){g.strokeStyle="rgba(120,70,20,.4)";g.lineWidth=R*.05;for(let i=0;i<6;i++){g.beginPath();g.moveTo(x,y+hh*(i+.5)/6);for(let k=1;k<=8;k++)g.lineTo(x+w*k/8,y+hh*(i+.5)/6+Math.sin(k*1.3+i+time*2)*R*.08);g.stroke()}}
+ else if(S.zone===7){g.fillStyle="rgba(255,255,255,.35)";for(let i=0;i<8;i++){g.beginPath();g.arc(x+w*pr(i,1),y+hh*(((pr(i,2)-time*.1)%1+1)%1),R*(.05+pr(i,3)*.07),0,TAU);g.fill()}}
+ else if(S.zone===8){for(let i=-6;i<8;i++){g.fillStyle=i%2?"rgba(255,255,255,.5)":"rgba(255,255,255,.0)";g.beginPath();g.moveTo(x+w*i/6,y);g.lineTo(x+w*(i+1)/6,y);g.lineTo(x+w*(i+1)/6-w*.5,y+hh);g.lineTo(x+w*i/6-w*.5,y+hh);g.fill()}}
+ else if(S.zone===9){const rc=["#ff5a5a","#ff9a3a","#ffe066","#7dffb0","#5be3ff","#c76bff"];g.lineWidth=R*.1;for(let i=0;i<6;i++){g.strokeStyle=rc[i]+"cc";g.beginPath();g.arc(G.cx,y+hh*1.05,R*(1.5-i*.16),Math.PI*1.05,Math.PI*1.95);g.stroke()}}
  else{g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=R*.04;for(let i=1;i<5;i++){g.beginPath();g.ellipse(G.cx,G.cy,R*.2*i,R*.2*i*.9,time*.4*i,0,TAU);g.stroke()}}
  g.restore();rr(x,y,w,hh,R*.3);g.strokeStyle=shadeC(z.ob.c,.35);g.lineWidth=R*.07;g.stroke();
  g.font=Math.round(R*.85)+"px 'Segoe UI Emoji','Apple Color Emoji',sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(z.ob.ico,G.cx,G.cy+R*.05);g.textBaseline="alphabetic";
@@ -404,7 +410,7 @@ function init(){
  if(h.get("coins"))S.coins=+h.get("coins");
  if(h.get("eggs"))S.eggs=h.get("eggs").split(",").map(Number);
  if(h.get("grade")){S.grade=+h.get("grade");S.gset=1}
- if(h.get("zone")){S.zu=[1,1,1,1,1];S.zone=+h.get("zone");newOre();mine.ore.pop=1}
+ if(h.get("zone")){S.zu=ZONES.map(()=>1);S.zone=+h.get("zone");newOre();mine.ore.pop=1}
  if(h.get("charge"))for(const k in charge)charge[k]=+h.get("charge");
  syncMinePets();shown=S.coins;updateHUD();renderMineUI();updateDots();updateHint();
  setTab(h.get("t")||"mine",true);
