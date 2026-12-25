@@ -111,7 +111,8 @@ function updateMine(dt){const o=mine.ore;mine.qs+=((quiz.open?1:0)-mine.qs)*Math
   if(p.mode==="idle"){p.t-=dt;p.x+=(p.hx-p.x)*Math.min(1,dt*3);p.y+=(p.hy-p.y)*Math.min(1,dt*3);if(p.t<=0&&o.pop>.9&&!mine.obs){p.mode="go";p.tx=G.cx+(p.i-1)*G.s*.95;p.ty=G.cy+G.s*1.05+(p.i%2)*8}}
   else if(p.mode==="go"){const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);p.dir=dx<0?-1:1;if(d<8){p.mode="strike";p.t=.18;p.hv=520;hitOre(G.cx+(p.i-1)*G.s*.4,G.cy+G.s*.3,p.id);p.sq=.8}else{const st=Math.min(d,360*dt);p.x+=dx/d*st;p.y+=dy/d*st}}
   else if(p.mode==="strike"){p.t-=dt;if(p.t<=0){p.mode="idle";p.t=(1.6+Math.random()*2.2)/petRate(p.id)}}}}
-function drawCave(){const zn=ZONES[S.zone];
+function drawCave(){if(PhongCanh.ten[S.zone]){PhongCanh.ve(g,S.zone,W,H,time,{tyLe:dpr});return} // phong cảnh mới (js/phong-canh.js); khu chưa có cảnh mới thì vẽ kiểu cũ bên dưới
+ const zn=ZONES[S.zone];
  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,zn.bg[0]);gr.addColorStop(.55,zn.bg[1]);gr.addColorStop(1,zn.bg[2]);g.fillStyle=gr;g.fillRect(-20,-20,W+40,H+40);
  mine.bgc.forEach((c,i)=>{const col=zn.bgc[i%4],x=c.x*W,y=c.y*H,s=c.s*H*.05;const gl=g.createRadialGradient(x,y,2,x,y,s*3.2);gl.addColorStop(0,col+"55");gl.addColorStop(1,col+"00");g.fillStyle=gl;g.fillRect(x-s*3.2,y-s*3.2,s*6.4,s*6.4);crystal(g,x,y,s*.5,s*1.1,Math.sin(c.x*9)*.4,col,0)});
  g.fillStyle=zn.bg[2];g.beginPath();g.moveTo(0,0);for(let x=0;x<=W;x+=W/9){g.lineTo(x,H*(.03+((x*13)%7)*.012));g.lineTo(x+W/18,H*(.09+((x*7)%5)*.016))}g.lineTo(W,0);g.closePath();g.fill();

@@ -19,6 +19,10 @@ Không quảng cáo, không thu thập dữ liệu; tiến trình chỉ lưu tro
 - **Thử thách tiến hóa** lên bậc 4 và 5: 3 câu Toán/Tiếng Việt (khó hơn ở bậc 5), sai 2 lần thì đáp án sáng lên nên bé nào cũng qua được.
 - Giữ nguyên: cổng chắn đường, cho ăn, thám hiểm, nhiệm vụ ngày, tab Lớp học.
 
+## Phong cảnh 10 khu (js/phong-canh.js)
+Màn Đào vẽ cảnh bằng `PhongCanh.ve(...)`: mảng `KHU` theo đúng thứ tự `ZONES`, mỗi khu gồm các lớp từ xa tới gần (`s` hình tĩnh, `d` phần chuyển động).
+Khu thêm sau mà chưa có trong `KHU` thì game tự dùng cảnh kiểu cũ ở `js/decor.js`.
+
 ## Thêm khu mỏ và đồ họa (js/decor.js)
 - 10 khu mỏ (thêm 5): Rừng Nấm Phát Quang, Sa Mạc Vàng Kim, Đáy Biển San Hô, Thành Phố Mây Kẹo, Tinh Cầu Cầu Vồng. Hệ số xu ×100 đến ×4000, giá mở khóa 60M đến 3T xu.
 - Mỗi khu có phong cảnh riêng chuyển động (nhũ đá, đom đóm, cực quang, núi lửa, tinh vân, nấm khổng lồ, mặt trời và kim tự tháp, cá bơi, mây và kẹo mút, cầu vồng), cảnh gần ở mặt đất, và chướng ngại có hình riêng.
