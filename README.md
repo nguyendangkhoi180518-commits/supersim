@@ -22,3 +22,8 @@ Không quảng cáo, không thu thập dữ liệu; tiến trình chỉ lưu tro
 ## Thêm khu mỏ và đồ họa (js/decor.js)
 - 10 khu mỏ (thêm 5): Rừng Nấm Phát Quang, Sa Mạc Vàng Kim, Đáy Biển San Hô, Thành Phố Mây Kẹo, Tinh Cầu Cầu Vồng. Hệ số xu ×100 đến ×4000, giá mở khóa 60M đến 3T xu.
 - Mỗi khu có phong cảnh riêng chuyển động (nhũ đá, đom đóm, cực quang, núi lửa, tinh vân, nấm khổng lồ, mặt trời và kim tự tháp, cá bơi, mây và kẹo mút, cầu vồng), cảnh gần ở mặt đất, và chướng ngại có hình riêng.
+
+## Cập nhật: câu hỏi chống trùng + câu tư duy, hình WebP
+- Câu hỏi: nhớ 80 câu gần nhất (lưu cả khi tắt game), xoay vòng dạng bài, đổi vị trí đáp án đúng.
+- Thêm dạng "Tư duy" cho Toán và Tiếng Việt lớp 1–3 (quy luật dãy hình/số, khác loại, xếp thứ tự, cân bằng, bắt tay, trồng cây, số lớn nhất/bé nhất, câu đố vui, sắp xếp câu, thành ngữ). Bài Tiếng Việt vẫn cần thầy cô/phụ huynh duyệt.
+- Hình thú nén từ PNG 512 (19 MB) sang WebP 384 (2,9 MB). Bản gốc PNG vẫn ở linh-thu-moi/pets (không đưa lên git).

@@ -150,16 +150,71 @@ const TV3=[
 {k:"Dấu câu",f(){const it=pick(PUNC);return mk("Dấu câu",`Chọn dấu câu thích hợp để điền vào cuối câu:\n${it[0]} ___`,it[1],[".","?","!",","].filter(x=>x!==it[1]),"Câu hỏi dùng dấu chấm hỏi; câu cảm dùng dấu chấm than; câu kể dùng dấu chấm.")}},
 {k:"Câu Ai làm gì?",f(){const it=pick(AL),o=AL.filter(x=>x!==it);return mk("Câu Ai làm gì?",`Câu nào là câu kể “Ai làm gì?”`,`${it[0]} ${it[1]}.`,AT.slice().sort(()=>Math.random()-.5).slice(0,3).map(x=>x[0]+" "+x[1]+"."),"Câu “Ai làm gì?” nói về hành động; câu “Ai thế nào?” nói về đặc điểm.")}}];
 
+// ===================== CÂU TƯ DUY (Toán + Tiếng Việt) =====================
+const EM_GROUPS=[["🐶","🐱","🐰","🐯","🐼"],["🚗","🚲","✈️","🚌","🚂"],["🍎","🍌","🍇","🍊","🍓"],["⚽","🏀","🎾","🏐"]];
+const oddEmoji=()=>{const gi=shuf([0,1,2,3]),A=shuf(EM_GROUPS[gi[0]]).slice(0,3),B=pick(EM_GROUPS[gi[1]]);return mk("Tư duy",`Hình nào khác loại với các hình còn lại?\n${shuf([...A,B]).join("  ")}`,B,A,"Tìm hình không cùng nhóm với ba hình kia.")};
+const rank3=(sup,asc)=>{const n=shuf(NAMES).slice(0,3);const [a,b,c]=n;const w=asc?["cao","thấp"]:["nặng","nhẹ"];
+ const q=`${a} ${w[0]} hơn ${b}. ${b} ${w[0]} hơn ${c}.\nAi ${sup==="max"?w[0]+" nhất":w[1]+" nhất"}?`;return mk("Tư duy",q,sup==="max"?a:c,[a,b,c],"Xếp thứ tự ba bạn từ "+w[0]+" đến "+w[1]+".")};
+const THINK1={k:"Tư duy",f(l){const t=R(1,8);
+ if(t===1){const C=shuf(["🔴","🔵","🟡","🟢"]),A=C[0],B=C[1];const ab=Math.random()<.5;const unit=ab?[A,B]:[A,A,B];const seq=[];for(let i=0;i<(ab?5:6);i++)seq.push(unit[i%unit.length]);const ans=unit[seq.length%unit.length];
+  return mk("Tư duy",`Hình tiếp theo là gì?\n${seq.join(" ")}  ?`,ans,C.filter(x=>x!==ans).slice(0,3),"Tìm nhóm hình lặp đi lặp lại.")}
+ if(t===2||t===3)return oddEmoji();
+ if(t===4)return rank3(Math.random()<.5?"max":"min",true);
+ if(t===5){const n=R(2,l===3?6:5),per=pick([[2,"gà"],[4,"mèo"],[4,"chó"]]);return num("Tư duy",`Mỗi con ${per[1]} có ${per[0]} chân.\n${n} con ${per[1]} có bao nhiêu chân?`,n*per[0],[2,per[0],1],`Lấy ${per[0]} × ${n}, hoặc cộng ${n} lần số ${per[0]}.`)}
+ if(t===6){const k=R(1,l===1?5:9);return num("Tư duy",`Hai số giống nhau cộng lại bằng ${2*k}.\nSố đó là bao nhiêu?`,k,[1,2,k],`Chia đôi ${2*k}.`)}
+ if(t===7){const a=R(2,l===1?8:18);const nx=Math.random()<.5;return num("Tư duy",nx?`Số liền sau của ${a} là số nào?`:`Số liền trước của ${a} là số nào?`,nx?a+1:a-1,[1,2],nx?"Số liền sau lớn hơn 1 đơn vị.":"Số liền trước bé hơn 1 đơn vị.")}
+ const a=R(2,l===1?8:18);return num("Tư duy",`Số nào lớn hơn ${a} và bé hơn ${a+2}?`,a+1,[1,2,3],"Đó là số nằm ở giữa.")}};
+const DAYS7=["thứ Hai","thứ Ba","thứ Tư","thứ Năm","thứ Sáu","thứ Bảy","Chủ nhật"];
+const permStrs=(digs,k)=>{const out=new Set(),tryP=()=>shuf(digs).join("");for(let i=0;i<40&&out.size<k;i++)out.add(tryP());return[...out]};
+const THINK2={k:"Tư duy",f(l){const t=R(1,8);
+ if(t===1){const a=R(1,3),b=R(1,3),s=R(1,9);const seq=[s];for(let i=0;i<4;i++)seq.push(seq[i]+(i%2?b:a));const nx=seq[4]+(4%2?b:a);return num("Tư duy",`Điền số tiếp theo:\n${seq.join(", ")}, ?`,nx,[1,2,3],"Hai bước tăng lần lượt xen kẽ nhau. Tìm quy luật của hai bước đầu.")}
+ if(t===2){const x=R(3,9),y=R(1,x-1);return num("Tư duy",`🍎 + 🍎 = ${2*x}\n🍎 + 🍌 = ${x+y}\n🍌 = ?`,y,[1,2,x],`Tìm 🍎 trước: ${2*x} chia 2. Rồi lấy ${x+y} − 🍎.`)}
+ if(t===3){const i=R(0,6),d=R(2,6),j=(i+d)%7;return mk("Tư duy",`Hôm nay là ${DAYS7[i]}.\nSau ${d} ngày nữa là ngày nào?`,DAYS7[j],shuf(DAYS7.filter((_,x)=>x!==j)).slice(0,3),"Đếm tiếp từng ngày, hết Chủ nhật thì quay lại thứ Hai.")}
+ if(t===4){const ds=shuf([1,2,3,4,5,6,7,8,9]).slice(0,3),big=Math.random()<.5;const sorted=[...ds].sort((a,b)=>big?b-a:a-b).join("");return mk("Tư duy",`Dùng ba chữ số ${ds.join(", ")} (mỗi chữ số dùng một lần)\nlập số có ba chữ số ${big?"lớn":"bé"} nhất.`,sorted,permStrs(ds,6).filter(x=>x!==sorted).slice(0,3),big?"Chữ số lớn nhất đứng đầu.":"Chữ số bé nhất đứng đầu.")}
+ if(t===5){const n=shuf(NAMES).slice(0,3);return mk("Tư duy",`${n[0]} cao hơn ${n[1]}. ${n[1]} cao hơn ${n[2]}.\nAi cao thứ hai?`,n[1],[n[0],n[2],"Không biết"],"Xếp ba bạn từ cao đến thấp.")}
+ if(t===6){const e=R(5,49)*2,od=shuf([1,3,5,7,9].flatMap(a=>[a+10*R(0,8)])).slice(0,3);return mk("Tư duy","Số nào là số chẵn?",e,od,"Số chẵn có chữ số hàng đơn vị là 0, 2, 4, 6 hoặc 8.")}
+ if(t===7){const w=R(1,3),k=R(2,4);return num("Tư duy",`Quả táo nặng ${w} kg.\nQuả dưa nặng bằng ${k} quả táo.\nQuả dưa nặng mấy kg?`,w*k,[1,w,k],`Lấy ${w} × ${k}.`)}
+ return oddEmoji()}};
+const THINK3={k:"Tư duy",f(l){const t=R(1,10);
+ if(t===1){const d=R(20,32),c=R(5,10),y=R(2,6);return num("Tư duy",`Mẹ hơn con ${d} tuổi. Năm nay con ${c} tuổi.\n${y} năm nữa mẹ bao nhiêu tuổi?`,c+d+y,[1,y,d],"Tuổi mẹ năm nay = tuổi con + hiệu số tuổi; rồi cộng thêm số năm.")}
+ if(t===2){const m=R(5,40);return num("Tư duy",`Tổng của ba số tự nhiên liên tiếp là ${3*m}.\nSố lớn nhất trong ba số là số nào?`,m+1,[1,2,3],"Số ở giữa = tổng chia 3.")}
+ if(t===3){const n=R(3,6);return num("Tư duy",`${n} bạn bắt tay nhau, hai bạn bất kì bắt tay đúng một lần.\nCó tất cả bao nhiêu cái bắt tay?`,n*(n-1)/2,[1,2,n],"Mỗi bạn bắt tay những bạn còn lại; mỗi cái bắt tay được tính hai lần nên chia 2.")}
+ if(t===4){const d=pick([2,3,4,5]),k=R(3,9);return num("Tư duy",`Đường dài ${d*k} m. Trồng cây cách đều nhau ${d} m một cây,\ntrồng cả hai đầu đường. Cần bao nhiêu cây?`,k+1,[1,2],"Số cây nhiều hơn số khoảng cách đúng 1.")}
+ if(t===5){let seq,nx;if(Math.random()<.5){const a=R(1,4),r=pick([2,3]);seq=[a,a*r,a*r*r,a*r*r*r];nx=a*r*r*r*r}else{const a=R(1,4),b=R(2,5);seq=[a,b,a+b,a+2*b,2*a+3*b];nx=3*a+5*b}return num("Tư duy",`Điền số tiếp theo:\n${seq.join(", ")}, ?`,nx,[1,2,3,10],"Tìm quy luật: nhân lên cùng một số, hoặc cộng hai số đứng trước.")}
+ if(t===6){const x=R(3,9),y=R(2,8);return num("Tư duy",`🍎 + 🍎 + 🍌 = ${2*x+y}\n🍎 + 🍌 + 🍌 = ${x+2*y}\n🍎 + 🍌 = ?`,x+y,[1,2,3],"Cộng hai dòng lại rồi chia cho 3.")}
+ if(t===7){const ds=shuf([0,1,2,3,4,5,6,7,8,9]).slice(0,4);const big=Math.random()<.5;let a;if(big)a=[...ds].sort((p,q)=>q-p).join("");else{const nz=[...ds].filter(x=>x>0).sort((p,q)=>p-q),f=nz[0];const rest=[...ds];rest.splice(rest.indexOf(f),1);a=f+rest.sort((p,q)=>p-q).join("")}
+  const ws=[];for(let i=0;i<60&&ws.length<3;i++){const s=shuf(ds).join("");if(s!==a&&s[0]!=="0"&&!ws.includes(s))ws.push(s)}return mk("Tư duy",`Dùng bốn chữ số ${ds.join(", ")} (mỗi chữ số dùng một lần)\nlập số có bốn chữ số ${big?"lớn":"bé"} nhất.`,a,ws,big?"Xếp chữ số từ lớn đến bé.":"Số đầu không được là 0: chọn chữ số khác 0 bé nhất đứng đầu.")}
+ if(t===8){const n=shuf(NAMES).slice(0,4);return mk("Tư duy",`${n[0]} nhiều tuổi hơn ${n[1]}. ${n[1]} nhiều tuổi hơn ${n[2]}.\n${n[2]} nhiều tuổi hơn ${n[3]}. Ai ít tuổi nhất?`,n[3],[n[0],n[1],n[2]],"Xếp bốn bạn từ nhiều tuổi đến ít tuổi.")}
+ if(t===9)return mk("Tư duy","Hình vuông 3 × 3 ô (9 ô vuông nhỏ).\nCó tất cả bao nhiêu hình vuông (mọi kích thước)?","14",["9","13","16"],"9 hình 1×1, 4 hình 2×2, 1 hình 3×3.");
+ return rank3(Math.random()<.5?"max":"min",false)}};
+// ---- Tiếng Việt: tư duy ----
+const GRP=[["con vật",["mèo","chó","gà","vịt","trâu","voi"]],["loại quả",["táo","chuối","xoài","bưởi","na"]],["đồ dùng học tập",["bút","sách","cặp","thước","vở"]],["người thân",["bố","mẹ","ông","bà","anh","chị"]],["màu sắc",["đỏ","vàng","xanh","tím","nâu"]],["bộ phận cơ thể",["tay","chân","mắt","tai","mũi"]]];
+const GRP2=[["từ chỉ hoạt động",["chạy","nhảy","hát","đọc","viết","bơi"]],["từ chỉ đặc điểm",["đẹp","cao","thấp","vui","hiền","chăm chỉ"]],["từ chỉ sự vật",["bàn","ghế","hoa","sách","mèo","trường"]]];
+const oddWord=pools=>{const gi=shuf(pools.map((_,i)=>i)),A=shuf(pools[gi[0]][1]).slice(0,3),B=pick(pools[gi[1]][1]);return mk("Tư duy","Từ nào khác loại với ba từ còn lại?\n"+shuf([...A,B]).join("  –  "),B,A,`Ba từ kia đều là ${pools[gi[0]][0]}.`)};
+const RIDDLE=[["Con gì gáy “ò ó o” báo sáng?","con gà trống",["con vịt","con chó","con mèo"]],["Cái gì dùng để viết chữ trên giấy?","cái bút",["cái chổi","cái bát","đôi dép"]],["Quả gì vỏ vàng, cong cong, ăn ngọt?","quả chuối",["quả dưa hấu","quả táo","quả bưởi"]],["Mặt trời mọc vào buổi nào?","buổi sáng",["buổi tối","buổi đêm","buổi chiều"]],["Con gì có vòi dài, tai to?","con voi",["con hổ","con thỏ","con cá"]],["Mùa nào trời nóng nhất?","mùa hè",["mùa đông","mùa xuân","mùa thu"]]];
+const SENT=[["Bé","tưới","cây","ở","vườn"],["Mẹ","nấu","cơm","trong","bếp"],["Bố","đọc","báo","buổi","sáng"],["Cô giáo","giảng","bài","ở","lớp"],["Chim","làm","tổ","trên","cành","cây"],["Các bạn","chơi","nhảy dây","ở","sân trường"]];
+const sentQ=()=>{const w=pick(SENT),ok=w.join(" ")+".";const ws=new Set();for(let i=0;i<60&&ws.size<3;i++){const s=shuf(w).join(" ")+".";if(s!==ok)ws.add(s)}
+ return mk("Tư duy","Câu nào được sắp xếp đúng?\n( từ: "+shuf(w).join(" | ")+" )",ok,[...ws],"Đọc to từng câu: câu đúng nghe tự nhiên và có nghĩa.")};
+const IDIOM=[["Có công mài sắt, có ngày nên kim","Kiên trì làm việc thì sẽ thành công"],["Uống nước nhớ nguồn","Phải biết ơn người đã giúp mình"],["Lá lành đùm lá rách","Người có điều kiện giúp đỡ người khó khăn"],["Đi một ngày đàng, học một sàng khôn","Đi nhiều nơi thì học hỏi được nhiều điều"],["Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao","Đoàn kết lại thì làm được việc lớn"]];
+const TTV1={k:"Tư duy",f(){return Math.random()<.5?oddWord(GRP):(()=>{const it=pick(RIDDLE);return mk("Tư duy","Câu đố vui:\n"+it[0],it[1],it[2],"Đọc kĩ câu đố rồi đoán.")})()}};
+const TTV2={k:"Tư duy",f(){const t=R(1,3);if(t===1)return oddWord(GRP);if(t===2)return oddWord(GRP2);return sentQ()}};
+const TTV3={k:"Tư duy",f(){const t=R(1,4);if(t===1)return oddWord(GRP2);if(t===2)return sentQ();if(t===3){const it=pick(IDIOM);return mk("Tư duy",`Câu “${it[0]}” khuyên chúng ta điều gì?`,it[1],IDIOM.filter(x=>x!==it).map(x=>x[1]).filter(x=>x!==it[1]),"Nghĩ về ý nghĩa của câu tục ngữ, thành ngữ.")}return oddWord(GRP)}};
+T1.push(THINK1);T2.push(THINK2);T3.push(THINK3);TV1.push(TTV1);TV2.push(TTV2);TV3.push(TTV3);
+
 const BANK={1:{toan:T1,tv:TV1},2:{toan:T2,tv:TV2},3:{toan:T3,tv:TV3}};
-const recent=[];
-// opts: {lvl(kind)->1..3, minLvl}
+// chống trùng: nhớ 80 câu gần nhất (lưu cả khi tắt game), xoay vòng dạng bài, đổi vị trí đáp án đúng
+const REC_KEY="linhthu-recent";let recent=[];try{recent=JSON.parse(localStorage.getItem(REC_KEY)||"[]")||[]}catch(e){recent=[]}
+const lastKinds=[];let lastAns=-1;
 function make(grade,subj,o){o=o||{};
  const sj=subj==="mix"?(Math.random()<.5?"toan":"tv"):subj;const list=BANK[grade][sj];let it=null;
- for(let t=0;t<8;t++){const gdef=pick(list);const l=Math.max(o.minLvl||1,o.lvl?o.lvl(sj+":"+gdef.k):1);let x;try{x=gdef.f(Math.min(3,l))}catch(e){continue}
-  if(!x||!x.w||x.w.length<1||recent.includes(x.q))continue;x.subj=sj;x.lvl=Math.min(3,l);x.key=sj+":"+gdef.k;it=x;break}
- if(!it){var gdef=pick(list);it=gdef.f(1);it.subj=sj;it.lvl=1;it.key=sj+":"+gdef.k}
- recent.push(it.q);if(recent.length>10)recent.shift();
- const opts=shuf([it.a,...it.w]);it.opts=opts;it.ans=opts.indexOf(it.a);return it}
+ const pool=gd=>list.filter(d=>!lastKinds.slice(-3).includes(sj+":"+d.k)).flatMap(d=>d.k==="Tư duy"?[d,d]:[d]);
+ for(let t=0;t<40&&!it;t++){const P=pool();const gdef=pick(P.length?P:list);const l=Math.max(o.minLvl||1,o.lvl?o.lvl(sj+":"+gdef.k):1);let x;try{x=gdef.f(Math.min(3,l))}catch(e){continue}
+  if(!x||!x.w||x.w.length<1||recent.includes(x.q))continue;x.subj=sj;x.lvl=Math.min(3,l);x.key=sj+":"+gdef.k;it=x}
+ if(!it){const gdef=pick(list);it=gdef.f(1);it.subj=sj;it.lvl=1;it.key=sj+":"+gdef.k}
+ lastKinds.push(it.key);if(lastKinds.length>6)lastKinds.shift();
+ recent.push(it.q);if(recent.length>80)recent.splice(0,recent.length-80);try{localStorage.setItem(REC_KEY,JSON.stringify(recent))}catch(e){}
+ let opts;for(let k=0;k<5;k++){opts=shuf([it.a,...it.w]);if(opts.indexOf(it.a)!==lastAns)break}
+ it.opts=opts;it.ans=opts.indexOf(it.a);lastAns=it.ans;return it}
 return{make,BANK,N};
 })();
 if(typeof module!=="undefined")module.exports=LS;
