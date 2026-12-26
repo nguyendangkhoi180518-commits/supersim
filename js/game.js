@@ -8,9 +8,11 @@ const fmt=n=>{n=Math.floor(n);const u=["","K","M","B","T","Qa"];let i=0,x=n;whil
 
 // ---------- lưu game ----------
 const KEY="linhthu-supersim-v1";
-const defState=()=>({v:1,coins:0,total:0,pick:0,breaks:0,eggs:[2,0,0,0],slots:[null,null,null,null],nslots:1,owned:{},pity:0,opened:0,team:[],newPets:[],set:{mute:false,reduce:false},tut:{},grade:2,gset:0,zone:0,zu:[1,0,0,0,0],lv:{},stat:{toan:[0,0],tv:[0,0]},lessons:0,day:{d:"",n:0},rep:[],dq:null,stk:{last:"",n:0},trek:{},t:Date.now()});
+const defState=()=>({v:1,coins:0,total:0,pick:0,breaks:0,eggs:[2,0,0,0],slots:[null,null,null,null],nslots:1,owned:{},pity:0,opened:0,team:[],newPets:[],set:{mute:false,reduce:false},tut:{},grade:1,gset:0,zone:0,zu:[1,0,0,0,0],lv:{},stat:{toan:[0,0],tv:[0,0]},lessons:0,day:{d:"",n:0},rep:[],dq:null,stk:{last:"",n:0},trek:{},t:Date.now()});
 let S=defState();
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.v===1)S=Object.assign(defState(),o,{set:Object.assign(defState().set,o.set||{})})}catch(e){}
+// lớp đã bỏ (Lớp 2 cũ): giữ nguyên thú, xu, tiến trình; chỉ hỏi lại bé muốn học gì
+if(!gradeOf(S.grade)){S.grade=1;S.gset=0}
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 FX.muted=S.set.mute;FX.reduce=S.set.reduce;
 setInterval(save,5000);addEventListener("beforeunload",save);document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
@@ -374,9 +376,9 @@ $("#btnDaily").onclick=()=>{if(!quiz.open&&!evo)openDaily()};
 $("#btnTrek").onclick=()=>{if(tab!=="mine")setTab("mine");trekOpen()};
 $("#btnSet").onclick=()=>{SFX.ui();const sw=(k,t)=>'<div class="tg"><span>'+t+'</span><div class="sw '+(S.set[k]?"on":"")+'" data-k="'+k+'"></div></div>';
  $("#box").innerHTML='<button class="x" onclick="closeModal()">✕</button><h2>⚙️ Cài đặt</h2>'+sw("mute","🔇 Tắt âm thanh")+sw("reduce","🌿 Giảm chuyển động (bớt rung, bớt chớp)")+
- '<div class="tg"><span>🎓 Lớp của bé</span><span class="row" style="gap:5px">'+[1,2,3].map(n=>'<button class="chip2'+(S.grade===n?" on":"")+'" data-g="'+n+'">'+n+'</button>').join("")+'</span></div>'+
- '<div class="small" style="margin:8px 0;text-align:left;line-height:1.5"><b>👪 Góc phụ huynh</b><br>Đúng ngay lần đầu: Toán '+pctS("toan")+' · Tiếng Việt '+pctS("tv")+'<br>Số câu đã làm: '+S.lessons+' · Báo lỗi bài: '+S.rep.length+'<br>Đã ấp: '+S.opened+' trứng · Đã đào vỡ: '+S.breaks+' quặng<br><span style="opacity:.8">Game không thu thập dữ liệu cá nhân và không có quảng cáo; tiến trình chỉ lưu trên máy này.<br>Bài Tiếng Việt do người soạn, cần thầy cô/phụ huynh duyệt. Nếu thấy sai, bấm “🚩 Báo lỗi” ngay trong câu hỏi.</span></div><button class="btn p" id="btnReset" style="width:100%">Chơi lại từ đầu</button>';
- document.querySelectorAll("#box .chip2").forEach(b=>b.onclick=()=>{S.grade=+b.dataset.g;S.gset=1;save();SFX.ui();document.querySelectorAll("#box .chip2").forEach(x=>x.classList.toggle("on",x===b))});
+ '<div class="tg"><span style="white-space:nowrap">🎓 Học</span><span class="row" style="gap:5px">'+gradeBtns("chip2","padding:5px 9px;font-size:13px;white-space:nowrap")+'</span></div>'+
+ '<div class="small" style="margin:8px 0;text-align:left;line-height:1.5"><b>👪 Góc phụ huynh</b><br>Đúng ngay lần đầu: Toán '+pctS("toan")+' · Tiếng Việt '+pctS("tv")+'<br>Tiếng Anh: Từ vựng '+pctS("tuvung")+' · Mẫu câu '+pctS("maucau")+'<br>Số câu đã làm: '+S.lessons+' · Báo lỗi bài: '+S.rep.length+'<br>Đã ấp: '+S.opened+' trứng · Đã đào vỡ: '+S.breaks+' quặng<br><span style="opacity:.8">Game không thu thập dữ liệu cá nhân và không có quảng cáo; tiến trình chỉ lưu trên máy này.<br>Bài Tiếng Việt và Tiếng Anh do người soạn, cần thầy cô/phụ huynh duyệt. Nếu thấy sai, bấm “🚩 Báo lỗi” ngay trong câu hỏi.</span></div><button class="btn p" id="btnReset" style="width:100%">Chơi lại từ đầu</button>';
+ document.querySelectorAll("#box .chip2").forEach(b=>b.onclick=()=>{setGrade(b.dataset.g);SFX.ui();if(tab==="school")renderSchool();document.querySelectorAll("#box .chip2").forEach(x=>x.classList.toggle("on",x===b))});
  $("#modal").classList.add("on");
  document.querySelectorAll(".sw").forEach(s=>s.onclick=()=>{const k=s.dataset.k;S.set[k]=!S.set[k];s.classList.toggle("on",S.set[k]);FX.muted=S.set.mute;FX.reduce=S.set.reduce;save();SFX.ui()});
  $("#btnReset").onclick=()=>{if(confirm("Xoá toàn bộ tiến trình và chơi lại từ đầu?")){localStorage.removeItem(KEY);location.reload()}}};
@@ -410,7 +412,7 @@ function init(){
  if(h.get("give")==="all"){SPECIES.forEach((s,i)=>{S.owned[s.id]={stage:1+(i%5),stars:i%4,bond:0}});S.team=["rong","meo","tho"]}
  if(h.get("coins"))S.coins=+h.get("coins");
  if(h.get("eggs"))S.eggs=h.get("eggs").split(",").map(Number);
- if(h.get("grade")){S.grade=+h.get("grade");S.gset=1}
+ if(h.get("grade"))setGrade(h.get("grade"));
  if(h.get("zone")){S.zu=ZONES.map(()=>1);S.zone=+h.get("zone");newOre();mine.ore.pop=1}
  if(h.get("charge"))for(const k in charge)charge[k]=+h.get("charge");
  syncMinePets();shown=S.coins;updateHUD();renderMineUI();updateDots();updateHint();
@@ -432,7 +434,7 @@ function init(){
  if(h.get("selftest")){const sc=document.createElement("script");sc.src="js/selftest.js";document.body.appendChild(sc)}
  else if(!S.gset)showGradePick();
  requestAnimationFrame(frame)}
-function showGradePick(){$("#box").innerHTML='<h2>Chào bạn nhỏ! 👋</h2><p style="font-weight:800">Bạn đang học lớp mấy?</p><div class="row" style="justify-content:center;gap:10px;margin:10px 0">'+[1,2,3].map(n=>'<button class="btn g" data-g="'+n+'" style="width:76px;font-size:22px">Lớp '+n+'</button>').join("")+'</div><div class="small">Bài học sẽ khớp với lớp bạn chọn. Có thể đổi trong ⚙️ Cài đặt.</div>';$("#modal").classList.add("on");document.querySelectorAll("#box [data-g]").forEach(b=>b.onclick=()=>{S.grade=+b.dataset.g;S.gset=1;save();closeModal();SFX.hatch();toast("Lớp "+S.grade+" — cùng học mà chơi nào!")})}
+function showGradePick(){$("#box").innerHTML='<h2>Chào bạn nhỏ! 👋</h2><p style="font-weight:800">Bạn muốn học gì?</p><div class="row" style="justify-content:center;gap:10px;margin:10px 0">'+gradeBtns("btn g","flex:1;padding:12px 4px;font-size:18px")+'</div><div class="small">Bài học và câu đố sẽ khớp với lựa chọn này. Có thể đổi trong ⚙️ Cài đặt.</div>';$("#modal").classList.add("on");document.querySelectorAll("#box [data-g]").forEach(b=>b.onclick=()=>{setGrade(b.dataset.g);closeModal();SFX.hatch();toast(gradeName()+": cùng học mà chơi nào!")})}
 init();
 
 addEventListener("error",e=>{document.title="ERR "+e.message+" @"+(e.lineno||"")});

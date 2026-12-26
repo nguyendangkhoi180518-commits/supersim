@@ -158,3 +158,5 @@ Nguyên tắc:
 - **Thám hiểm** (nút 🧭 trên đầu màn hình): 5 tuyến theo khu mỏ đã mở, mỗi tuyến 7 điểm dừng (rương, ổ trứng, cổng đố, bạn mới, nghỉ chân, kho báu lớn). Hệ của đội cho lợi thế: Pha lê thấy trước điểm dừng, Kim +25% xu, Đá thêm tình bạn, Lửa đốt cổng đố, Hư không thêm cơ hội trứng. Lần đầu đi hết tuyến được 1 sao cho một linh thú.
 - **Nhiệm vụ hằng ngày** (nút 📋): 3 nhiệm vụ mỗi ngày (cùng ngày thì ai cũng như nhau), nhận xu từng nhiệm vụ; đủ 3 tặng Trứng Bạc, đủ 7 ngày liền tặng Trứng Vàng.
 - **Chơi trên điện thoại**: game là PWA (manifest, biểu tượng, service worker), mở bằng link, "Thêm vào màn hình chính" để cài, chơi được cả khi mất mạng. Đã commit trên máy (nhánh main), chưa đẩy lên GitHub vì repo chưa được tạo.
+
+**Cập nhật 26/12/2026:** bỏ Lớp 2; game có ba lựa chọn học là Lớp 1, Lớp 3 và Tiếng Anh lớp 3 (js/tieng-anh.js). Các chỗ ghi “lớp 1–3” hoặc “lớp 1/2/3” ở trên là thiết kế cũ.

@@ -1,4 +1,10 @@
 // Học mà chơi: câu đố, lớp học, kỹ năng theo hệ. Tải TRƯỚC game.js; chỉ gọi các hàm của game.js khi chạy.
+// các lựa chọn học: lớp (hoặc môn riêng), các môn trong đó và nút hiển thị. Thêm lựa chọn mới: thêm một dòng ở đây và một mục trong BANK (js/lessons.js).
+const GRADES=[{id:1,n:"Lớp 1",s:["toan","tv"]},{id:3,n:"Lớp 3",s:["toan","tv"]},{id:"ta3",n:"Tiếng Anh 3",s:["tuvung","maucau"]}];
+const gradeOf=id=>GRADES.find(x=>String(x.id)===String(id));
+const gradeName=()=>(gradeOf(S.grade)||GRADES[0]).n;
+function setGrade(id){const x=gradeOf(id);if(!x)return false;S.grade=x.id;S.gset=1;school.sub="mix";save();return true}
+const gradeBtns=(cls,style)=>GRADES.map(x=>'<button class="'+cls+(S.grade===x.id&&cls==="chip2"?" on":"")+'" data-g="'+x.id+'"'+(style?' style="'+style+'"':"")+'>'+x.n+'</button>').join("");
 const esc=s=>String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 const lvOf=key=>{const r=S.lv[key];return r?r[0]:1};
 function lvUpdate(key,first){const r=S.lv[key]||(S.lv[key]=[1,0,0]);
@@ -12,8 +18,8 @@ function openQuiz(o){
  const it=LS.make(S.grade,o.subj||"mix",{lvl:lvOf,minLvl:o.minLvl||1});
  quiz.cur=it;quiz.o=o;quiz.tries=0;quiz.done=false;quiz.revealed=false;quiz.open=true;
  document.body.classList.add("inquiz");renderQuiz();$("#quiz").classList.add("on");SFX.swoosh();hint("");renderSkills()}
-function renderQuiz(){const it=quiz.cur,o=quiz.o,sj=it.subj==="toan"?"🔢 Toán":"📖 Tiếng Việt";
- $("#quiz").innerHTML='<div class="sheet"><div class="qh"><span>'+sj+' · '+esc(it.kind)+' · Lớp '+S.grade+'</span><span>'+esc(o.prog||"")+'</span></div>'+
+function renderQuiz(){const it=quiz.cur,o=quiz.o,sj=SUBJ[it.subj].ico+" "+SUBJ[it.subj].n;
+ $("#quiz").innerHTML='<div class="sheet"><div class="qh"><span>'+sj+' · '+esc(it.kind)+' · '+gradeName()+'</span><span>'+esc(o.prog||"")+'</span></div>'+
   '<div class="qq">'+esc(it.q)+'</div><div class="qo">'+it.opts.map((t,i)=>'<button data-i="'+i+'">'+esc(t)+'</button>').join("")+'</div>'+
   '<div id="qhint"></div><div class="qf"><button id="qSkip">'+esc(o.skipText||"Bỏ qua")+'</button><button id="qRep">🚩 Báo lỗi bài này</button></div></div>';
  document.querySelectorAll("#quiz .qo button").forEach(b=>b.onclick=()=>answerQuiz(+b.dataset.i));
@@ -58,12 +64,12 @@ function useSkill(e){if(charge[e]<1){SFX.no();toast("Kỹ năng đang nạp năn
 // ---------- lớp học ----------
 const school={run:null,cheer:0,pets:[]};
 const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
-const SUBJ={toan:{n:"Toán",ico:"🔢",c:"#5be3ff"},tv:{n:"Tiếng Việt",ico:"📖",c:"#ff9ac0"},mix:{n:"Tổng hợp",ico:"🎲",c:"#ffd23f"}};
-function renderSchool(){const d=S.day.d===todayStr()?S.day.n:0,st=S.stat,pct=k=>st[k]&&st[k][1]?Math.round(st[k][0]/st[k][1]*100)+"%":"–";
- $("#p-school").innerHTML='<div class="sheet"><div class="row" style="justify-content:center;gap:6px;margin-bottom:8px">'+[1,2,3].map(n=>'<button class="chip2'+(S.grade===n?" on":"")+'" data-g="'+n+'">Lớp '+n+'</button>').join("")+'</div>'+
-  '<div class="row" style="gap:6px">'+["toan","tv","mix"].map(k=>'<button class="btn subj" data-s="'+k+'" style="flex:1;padding:8px 4px;font-size:14px;'+(k==="toan"?"":(k==="tv"?"background:linear-gradient(#ffb0d0,#d04a9a);box-shadow:0 5px 0 #8a2a68":"background:linear-gradient(#ffe27a,#f0a020);box-shadow:0 5px 0 #a8620a;color:#4a2a00;text-shadow:none"))+'">'+SUBJ[k].ico+'<br>'+SUBJ[k].n+'</button>').join("")+'</div>'+
-  '<div class="small" style="margin-top:8px;text-align:center">Mỗi bài học 5 câu · đúng ngay được thưởng xu, hoàn thành được ⭐ và trứng<br>Hôm nay đã học '+d+' bài'+(d===0?' · <b style="color:#ffe58a">bài đầu tiên tặng 1 Trứng Bạc!</b>':'')+' · Đúng ngay: Toán '+pct("toan")+' · Tiếng Việt '+pct("tv")+'</div></div>';
- document.querySelectorAll("#p-school .chip2").forEach(b=>b.onclick=()=>{S.grade=+b.dataset.g;S.gset=1;save();SFX.ui();renderSchool();toast("Đã chọn bài học Lớp "+S.grade)});
+const SUBJ={toan:{n:"Toán",ico:"🔢",c:"#5be3ff"},tv:{n:"Tiếng Việt",ico:"📖",c:"#ff9ac0"},tuvung:{n:"Từ vựng",ico:"🔤",c:"#5be3ff"},maucau:{n:"Mẫu câu",ico:"💬",c:"#ff9ac0"},mix:{n:"Tổng hợp",ico:"🎲",c:"#ffd23f"}};
+function renderSchool(){const subs=(gradeOf(S.grade)||GRADES[0]).s;const d=S.day.d===todayStr()?S.day.n:0,st=S.stat,pct=k=>st[k]&&st[k][1]?Math.round(st[k][0]/st[k][1]*100)+"%":"–";
+ $("#p-school").innerHTML='<div class="sheet"><div class="row" style="justify-content:center;gap:6px;margin-bottom:8px">'+gradeBtns("chip2","padding:5px 12px")+'</div>'+
+  '<div class="row" style="gap:6px">'+[...subs,"mix"].map((k,i)=>'<button class="btn subj" data-s="'+k+'" style="flex:1;padding:8px 4px;font-size:14px;'+(i===0?"":(i===1?"background:linear-gradient(#ffb0d0,#d04a9a);box-shadow:0 5px 0 #8a2a68":"background:linear-gradient(#ffe27a,#f0a020);box-shadow:0 5px 0 #a8620a;color:#4a2a00;text-shadow:none"))+'">'+SUBJ[k].ico+'<br>'+SUBJ[k].n+'</button>').join("")+'</div>'+
+  '<div class="small" style="margin-top:8px;text-align:center">Mỗi bài học 5 câu · đúng ngay được thưởng xu, hoàn thành được ⭐ và trứng<br>Hôm nay đã học '+d+' bài'+(d===0?' · <b style="color:#ffe58a">bài đầu tiên tặng 1 Trứng Bạc!</b>':'')+' · Đúng ngay: '+subs.map(k=>SUBJ[k].n+' '+pct(k)).join(' · ')+'</div></div>';
+ document.querySelectorAll("#p-school .chip2").forEach(b=>b.onclick=()=>{setGrade(b.dataset.g);SFX.ui();renderSchool();toast("Đã chọn bài học "+gradeName())});
  document.querySelectorAll("#p-school .subj").forEach(b=>b.onclick=()=>startSet(b.dataset.s))}
 function startSet(subj){if(quiz.open)return;school.run={subj,n:0,total:5,first:0,pay:0};school.sub=subj;nextQ()}
 function nextQ(){const r=school.run;if(!r)return;if(r.n>=r.total){finishSet();return}
@@ -92,7 +98,7 @@ function drawSchool(dt){
  // bảng
  const bx=W*.1,by=H*.09,bw=W*.8,bh=H*.26;g.fillStyle="#b8774a";rr(bx-8,by-8,bw+16,bh+16,16);g.fill();g.fillStyle="#2e6a52";rr(bx,by,bw,bh,10);g.fill();
  g.fillStyle="rgba(255,255,255,.07)";g.beginPath();g.ellipse(bx+bw*.3,by+bh*.3,bw*.3,bh*.12,-.2,0,TAU);g.fill();
- g.fillStyle="#fff";g.textAlign="center";g.font="900 "+Math.round(Math.min(W*.12,H*.07))+"px 'Trebuchet MS',sans-serif";g.fillText("Lớp "+S.grade,W/2,by+bh*.46);
+ g.fillStyle="#fff";g.textAlign="center";g.font="900 "+Math.round(Math.min(W*(gradeName().length>8?.085:.12),H*.07))+"px 'Trebuchet MS',sans-serif";g.fillText(gradeName(),W/2,by+bh*.46);
  const sb=SUBJ[school.run?school.run.subj:school.sub||"mix"];g.font="800 "+Math.round(Math.min(W*.055,H*.032))+"px 'Trebuchet MS',sans-serif";g.fillStyle=sb.c;g.fillText(sb.ico+" "+sb.n,W/2,by+bh*.72);
  g.fillStyle="#fff";g.fillRect(bx+10,by+bh+2,bw*.2,6);g.fillStyle="#ff9ac0";g.fillRect(bx+bw*.7,by+bh+2,bw*.12,6);
  // sàn

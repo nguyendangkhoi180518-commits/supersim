@@ -4,7 +4,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms)),log=[],fail=[];
 const ck=(n,c)=>{(c?log:fail).push(n)};
 const waitQ=async()=>{for(let i=0;i<40&&!quiz.open;i++)await sleep(100);return quiz.open};
 try{
- S.grade=2;S.coins=1e6;S.gset=1;
+ S.grade=3;S.coins=1e6;S.gset=1;
  // 1. bài học 5 câu
  const c0=S.coins;startSet("mix");
  for(let i=0;i<5;i++){ck("mở câu "+(i+1),await waitQ());answerQuiz(quiz.cur.ans);await sleep(1300)}
@@ -71,7 +71,13 @@ try{
  setTab("pen",true);S.owned.soi={stage:3,stars:0,bond:99};startEvo("soi");let qn=0;for(let i=0;i<3;i++){ck("thử thách tiến hóa câu "+(i+1),await waitQ());qn++;answerQuiz(quiz.cur.ans);await sleep(1800)}
  for(let i=0;i<40&&!evo;i++)await sleep(100);ck("qua thử thách thì tiến hóa lên bậc 4",!!evo);if(evo){for(let i=0;i<80&&evo;i++){updateEvo(.1);await sleep(5)}}ck("đã lên bậc 4",S.owned.soi.stage===4);
 
- save();const sv=JSON.parse(localStorage.getItem(KEY));ck("lưu có grade/zone/lv",sv.grade===2&&sv.zone===1&&typeof sv.lv==="object");
+ // 11. Tiếng Anh lớp 3 thay cho Lớp 2
+ closeQuiz();ck("còn 3 lựa chọn, không còn Lớp 2",GRADES.length===3&&!gradeOf(2)&&!LS.BANK[2]);
+ setGrade("ta3");setTab("school",true);ck("có nút Từ vựng, Mẫu câu",["tuvung","maucau","mix"].every(k=>document.querySelector('#p-school [data-s="'+k+'"]')));
+ startSet("mix");for(let i=0;i<5;i++){ck("câu Tiếng Anh "+(i+1),await waitQ()&&["tuvung","maucau"].includes(quiz.cur.subj));answerQuiz(quiz.cur.ans);await sleep(1300)}
+ await sleep(500);ck("xong bài Tiếng Anh, có thống kê",$("#result").classList.contains("on")&&["tuvung","maucau"].reduce((n,k)=>n+(S.stat[k]?S.stat[k][1]:0),0)===5);$("#btnOk").click();setGrade(3);
+
+ save();const sv=JSON.parse(localStorage.getItem(KEY));ck("lưu có grade/zone/lv",sv.grade===3&&sv.zone===1&&typeof sv.lv==="object");
 }catch(e){fail.push("EXC "+e.message+" @"+(e.stack||"").split("\n")[1])}
 document.title=(fail.length?"TEST FAIL: "+fail.join(" | "):"TEST OK "+log.length)+(fail.length?" (ok "+log.length+")":"");
 })();

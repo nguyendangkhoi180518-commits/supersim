@@ -1,6 +1,7 @@
-// Bài học Toán + Tiếng Việt lớp 1–3 (theo chương trình GDPT 2018, xem NGAN-HANG-BAI-HOC.md)
+// Bài học Toán + Tiếng Việt lớp 1 và 3 (theo chương trình GDPT 2018, xem NGAN-HANG-BAI-HOC.md). Tiếng Anh lớp 3 nằm ở js/tieng-anh.js.
 // Toán: đáp án luôn do máy tính ra. Tiếng Việt: viết tay, cần giáo viên/phụ huynh duyệt trước khi cho bé chơi thật.
 const LS=(()=>{
+const TA=typeof TA3!=="undefined"?TA3:require("./tieng-anh.js"); // Tiếng Anh lớp 3
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -32,30 +33,6 @@ const T1=[
  mk("Hình học","Mặt đồng hồ treo tường thường có dạng hình gì?","Hình tròn",["Hình tam giác","Hình vuông","Hình chữ nhật"],""),
  mk("Hình học","Tờ giấy kiểm tra thường có dạng hình gì?","Hình chữ nhật",["Hình tròn","Hình tam giác"],"")])}},
 {k:"Xem giờ",f(l){const h=R(1,12);return mk("Xem giờ",`Kim ngắn chỉ số ${h}, kim dài chỉ số 12.\nĐồng hồ chỉ mấy giờ?`,`${h} giờ`,near(h,[1,2,3],x=>(x<1?x+12:x>12?x-12:x)+" giờ"),"Kim dài chỉ số 12 là giờ đúng; kim ngắn chỉ số nào thì đó là mấy giờ.")}}];
-
-// ===================== TOÁN LỚP 2 =====================
-const T2=[
-{k:"Cộng trừ trong 100",f(l){let a,b;const plus=Math.random()<.5,K="Cộng trừ trong 100";
- if(l===1){if(plus){a=R(1,7)*10+R(1,4);b=R(1,2)*10+R(1,5);return num(K,`${a} + ${b} = ?`,a+b,[1,10],"Cộng hàng đơn vị, rồi cộng hàng chục.")}a=R(4,9)*10+R(5,9);b=R(1,3)*10+R(1,5);return num(K,`${a} − ${b} = ?`,a-b,[1,10],"Trừ hàng đơn vị, rồi trừ hàng chục.")}
- if(plus){const ao=R(5,9),bo=R(10-ao,9),at=R(1,6),bt=R(0,8-at);a=at*10+ao;b=bt*10+bo;return num(K,`${a} + ${b} = ?`,a+b,[1,10],"Cộng có nhớ: đơn vị đủ 10 thì nhớ 1 sang hàng chục.")}
- const ao=R(0,8),bo=R(ao+1,9),at=R(2,9),bt=R(0,at-1);a=at*10+ao;b=bt*10+bo;return num(K,`${a} − ${b} = ?`,a-b,[1,10],"Trừ có nhớ: đơn vị không đủ trừ thì mượn 1 chục.")}},
-{k:"Bảng nhân 2 và 5",f(l){const t=pick([2,5]),b=R(1,l===1?5:10);if(Math.random()<.65)return num("Bảng nhân 2 và 5",`${t} × ${b} = ?`,t*b,[t,2*t,1],`Đếm cách ${t} một: ${[1,2,3].map(i=>t*i).join(", ")}, ...`);return num("Bảng chia 2 và 5",`${t*b} : ${t} = ?`,b,[1,2],`Nhớ ${t} × ${b} = ${t*b}.`)}},
-{k:"Số còn thiếu",f(l){const t=R(1,3);if(t===1){const a=R(10,60),b=R(10,99-a);return num("Số còn thiếu",`□ + ${a} = ${a+b}`,b,[1,10],`Lấy ${a+b} − ${a}.`)}if(t===2){const s=R(30,99),b=R(10,s-5);return num("Số còn thiếu",`${s} − □ = ${s-b}`,b,[1,10],`Lấy ${s} − ${s-b}.`)}const m=pick([2,5]),b=R(2,9);return num("Số còn thiếu",`□ × ${m} = ${m*b}`,b,[1,2],`Lấy ${m*b} : ${m}.`)}},
-{k:"Bài toán có lời văn",f(l){const n1=pick(NAMES);let n2=pick(NAMES);while(n2===n1)n2=pick(NAMES);const o=pick(["viên bi","cái kẹo","bông hoa","quyển vở"]);const t=R(1,4);
- if(t===1){const a=R(20,60),d=R(5,30);return num("Bài toán có lời văn",`${n1} có ${a} ${o}. ${n2} có nhiều hơn ${n1} ${d} ${o}.\n${n2} có bao nhiêu ${o}?`,a+d,[1,5,d],"“Nhiều hơn” thì làm phép cộng.")}
- if(t===2){const a=R(40,90),d=R(5,30);return num("Bài toán có lời văn",`${n1} có ${a} ${o}. ${n2} có ít hơn ${n1} ${d} ${o}.\n${n2} có bao nhiêu ${o}?`,a-d,[1,5,d],"“Ít hơn” thì làm phép trừ.")}
- if(t===3){const m=pick([2,5]),b=R(2,9);return num("Bài toán có lời văn",`Mỗi hộp có ${m} ${o}. ${b} hộp như vậy có bao nhiêu ${o}?`,m*b,[m,2*m],`Lấy ${m} × ${b}.`)}
- const m=pick([2,5]),b=R(2,9);return num("Bài toán có lời văn",`Có ${m*b} ${o} chia đều cho ${m} bạn.\nMỗi bạn được bao nhiêu ${o}?`,b,[1,2],`Lấy ${m*b} : ${m}.`)}},
-{k:"Xem đồng hồ",f(l){const h=R(1,12),m=l===1?pick([0,30]):pick([15,30,45]);const f=(h,m)=>m===0?`${h} giờ`:`${h} giờ ${m} phút`;const nx=h===12?1:h+1;
- const ws=[f(h,m===30?15:30),f(nx,m),f(h,m===45?15:45),f(h,m===0?15:0)];
- return mk("Xem đồng hồ",`Kim giờ ở khoảng số ${h}, kim phút chỉ số ${m/5||12}.\nĐồng hồ chỉ mấy giờ?`,f(h,m),ws,"Kim phút chỉ số 12 là giờ đúng, số 3 là 15 phút, số 6 là 30 phút, số 9 là 45 phút.")}},
-{k:"Đơn vị đo",f(){const it=pick([["1 dm = ? cm",10],["2 dm = ? cm",20],["3 dm = ? cm",30],["1 m = ? dm",10],["1 m = ? cm",100],["2 m = ? dm",20],["5 dm = ? cm",50]]);return num("Đơn vị đo",it[0],it[1],[10,20,5],"1 dm = 10 cm; 1 m = 10 dm = 100 cm.")}},
-{k:"Đường gấp khúc",f(){const a=R(5,20),b=R(5,20);return num("Đường gấp khúc",`Đường gấp khúc ABC có AB = ${a} cm, BC = ${b} cm.\nĐộ dài đường gấp khúc là bao nhiêu cm?`,a+b,[1,2,5],"Cộng độ dài các đoạn thẳng lại.")}},
-{k:"So sánh số",f(){let a=R(10,99),b=R(10,99);if(Math.random()<.1)b=a;return cmpItem("So sánh số",a,b)}},
-{k:"Lịch",f(){const days=["thứ Hai","thứ Ba","thứ Tư","thứ Năm","thứ Sáu","thứ Bảy","Chủ nhật"];const i=R(0,5);const t=R(1,3);
- if(t===1)return mk("Lịch",`Sau ${days[i]} là ngày nào?`,days[i+1],shuf(days.filter((_,j)=>j!==i+1)).slice(0,3),"Thứ tự: thứ Hai, thứ Ba, ... thứ Bảy, Chủ nhật.");
- if(t===2)return mk("Lịch","Một tuần lễ có mấy ngày?","7 ngày",["5 ngày","6 ngày","8 ngày"],"");
- return mk("Lịch","Một năm có bao nhiêu tháng?","12 tháng",["10 tháng","11 tháng","13 tháng"],"")}}];
 
 // ===================== TOÁN LỚP 3 =====================
 const T3=[
@@ -94,7 +71,7 @@ const SP1=[["kẹo","k","ẹo",["c","k","qu"],"🍬"],["kéo","k","éo",["c","k"
  ["nghe","ngh","e",["ng","ngh"],"👂"],["nghé","ngh","é",["ng","ngh"],"🐃"],["nghỉ","ngh","ỉ",["ng","ngh"],"🛌"],
  ["ngô","ng","ô",["ng","ngh"],"🌽"],["ngựa","ng","ựa",["ng","ngh"],"🐴"],["ngủ","ng","ủ",["ng","ngh"],"😴"],["ngan","ng","an",["ng","ngh"],"🦆"]];
 const RULE1={"k":"k chỉ đứng trước e, ê, i (kẹo, kéo, kem).","c":"c đứng trước a, o, ô, ơ, u, ư, â, ă (cá, cam, cây).","qu":"qu đi với vần bắt đầu bằng u/o (quả, quà).","gh":"gh chỉ đứng trước e, ê, i (ghế, ghép, ghi).","g":"g đứng trước a, o, ô, ơ, u, ư, â, ă (gà, gạo).","ngh":"ngh chỉ đứng trước e, ê, i (nghe, nghé, nghỉ).","ng":"ng đứng trước a, o, ô, ơ, u, ư, â, ă (ngô, ngủ, ngan)."};
-// chính tả lớp 2–3
+// chính tả lớp 3
 const SP2=[["sách","s","ách",["s","x"],"📚"],["sao","s","ao",["s","x"],"⭐"],["sông","s","ông",["s","x"],"🏞️"],["sóc","s","óc",["s","x"],"🐿️"],["sư tử","s","ư tử",["s","x"],"🦁"],
  ["xe","x","e",["s","x"],"🚗"],["xô","x","ô",["s","x"],"🪣"],["xoài","x","oài",["s","x"],"🥭"],["xương","x","ương",["s","x"],"🦴"],
  ["trâu","tr","âu",["ch","tr"],"🐃"],["trứng","tr","ứng",["ch","tr"],"🥚"],["trăng","tr","ăng",["ch","tr"],"🌙"],["trống","tr","ống",["ch","tr"],"🥁"],["tranh","tr","anh",["ch","tr"],"🖼️"],
@@ -104,12 +81,7 @@ const SP2=[["sách","s","ách",["s","x"],"📚"],["sao","s","ao",["s","x"],"⭐"
  ["giày","gi","ày",["r","d","gi"],"👟"],["giường","gi","ường",["r","d","gi"],"🛏️"],["giấy","gi","ấy",["r","d","gi"],"📄"],
  ["lá","l","á",["l","n"],"🍃"],["lúa","l","úa",["l","n"],"🌾"],["lợn","l","ợn",["l","n"],"🐖"],["lửa","l","ửa",["l","n"],"🔥"],["lê","l","ê",["l","n"],"🍐"],
  ["nến","n","ến",["l","n"],"🕯️"],["nước","n","ước",["l","n"],"💧"],["nồi","n","ồi",["l","n"],"🥘"]];
-const WORDS={
- vat:["bàn","ghế","sách","cô giáo","con mèo","cây","hoa","bút","mẹ","trường","bạn Lan","chiếc cặp"],
- dong:["chạy","đọc","viết","nhảy","hát","ăn","ngủ","bơi","vẽ","tưới"],
- dacdiem:["đỏ","cao","đẹp","ngoan","nhanh","xanh","to","thơm","chăm chỉ","hiền"]};
 const OPP=[["to","nhỏ",1],["dài","ngắn",1],["cao","thấp",1],["nóng","lạnh",1],["nặng","nhẹ",1],["sáng","tối",1],["ngày","đêm",1],["vui","buồn",1],["nhanh","chậm",1],["mới","cũ",1],["đúng","sai",1],["mở","đóng",1],["lên","xuống",1],["trên","dưới",1],["trong","ngoài",1],["béo","gầy",2],["sạch","bẩn",2],["khỏe","yếu",2],["gần","xa",2],["hiền","dữ",3],["giàu","nghèo",3],["chăm chỉ","lười biếng",3],["thật thà","gian dối",3],["rộng","hẹp",3],["sâu","nông",3],["đắt","rẻ",3],["thẳng","cong",3]];
-const SYN=[["chăm chỉ","siêng năng"],["đẹp","xinh"],["nhanh","mau"],["mẹ","má"],["bố","ba"],["heo","lợn"],["học sinh","học trò"],["to","lớn"]];
 const AL=[["Bố","đọc báo"],["Bạn Lan","tưới hoa"],["Con mèo","bắt chuột"],["Cô giáo","giảng bài"],["Các bạn","chơi nhảy dây"],["Mẹ","nấu cơm"],["Ông","tưới cây"]];
 const AT=[["Hoa hồng","rất thơm"],["Bầu trời","xanh thẳm"],["Bạn Nam","rất chăm chỉ"],["Con voi","to lớn"],["Chú thỏ","nhanh nhẹn"],["Cô giáo","rất hiền"]];
 const PUNC=[["Hôm nay trời nắng đẹp","."],["Bạn tên là gì","?"],["Ôi, bông hoa đẹp quá","!"],["Em học bài","."],["Bạn ăn cơm chưa","?"],["Mùa xuân đã về","."],["Chà, món canh này ngon quá","!"],["Cậu đang làm gì đấy","?"],["Trời ơi, lạnh quá","!"]];
@@ -128,17 +100,6 @@ const TV1=[
 {k:"Từ ngữ",f(){const[nm,list]=pick(C1);const rest=C1.filter(c=>c[0]!==nm).flatMap(c=>c[1]);return mk("Từ ngữ",`Từ nào là tên của một ${nm==="quả"?"loại quả":nm==="con vật"?"con vật":"đồ dùng học tập"}?`,pick(list),shuf(rest).slice(0,3),"")}},
 {k:"Điền từ",f(){const it=pick(FILL1);return mk("Điền từ",it[0],it[1],it[2],"")}},
 {k:"Từ trái nghĩa",f(){const ps=OPP.filter(p=>p[2]===1),p=pick(ps),sw=Math.random()<.5;const a=sw?p[1]:p[0],b=sw?p[0]:p[1];return mk("Từ trái nghĩa",`Từ trái nghĩa với “${b}” là:`,a,shuf(ps.filter(x=>x!==p).flatMap(x=>x.slice(0,2))).filter(x=>x!==a&&x!==b).slice(0,3),"Trái nghĩa là nghĩa ngược nhau.")}}];
-
-const TV2=[
-{k:"Chính tả",f(){const it=pick(SP2);const[w,on,rest,opts,em]=it;return mk("Chính tả",`Điền vào chỗ trống:\n${em}  _${rest}`,on,opts.filter(x=>x!==on),`Nhớ cách viết của từ “${w}”. Nếu chưa chắc, hãy nghĩ tới từ mình hay gặp.`)}},
-{k:"Từ chỉ sự vật, hoạt động, đặc điểm",f(){const ks=["vat","dong","dacdiem"],nm={vat:"sự vật",dong:"hoạt động",dacdiem:"đặc điểm"};const k=pick(ks);const w=ks.filter(x=>x!==k).flatMap(x=>WORDS[x]);return mk("Từ chỉ sự vật, hoạt động, đặc điểm",`Từ nào chỉ ${nm[k]}?`,pick(WORDS[k]),shuf(w).slice(0,3),k==="vat"?"Từ chỉ sự vật là tên người, con vật, đồ vật, cây cối.":k==="dong"?"Từ chỉ hoạt động trả lời câu hỏi “làm gì?”.":"Từ chỉ đặc điểm cho biết màu sắc, hình dáng, tính tình...")}},
-{k:"Câu Ai làm gì?",f(){const it=pick(AL),o=AL.filter(x=>x!==it);const sub=Math.random()<.5;const s=`${it[0]} ${it[1]}.`;
- if(sub)return mk("Câu Ai làm gì?",`Trong câu “${s}”\nbộ phận trả lời câu hỏi “Ai?” (hoặc “Con gì?”) là:`,it[0],[it[1],pick(o)[0],pick(o)[1]],"Bộ phận chỉ người, con vật đang hành động.");
- return mk("Câu Ai làm gì?",`Trong câu “${s}”\nbộ phận trả lời câu hỏi “làm gì?” là:`,it[1],[it[0],pick(o)[1],pick(o)[0]],"Bộ phận chỉ hành động của người hay vật.")}},
-{k:"Câu Ai thế nào?",f(){const it=pick(AT),o=AT.filter(x=>x!==it);return mk("Câu Ai thế nào?",`Trong câu “${it[0]} ${it[1]}.”\nbộ phận trả lời câu hỏi “thế nào?” là:`,it[1],[it[0],pick(o)[1],pick(o)[0]],"Bộ phận nói về đặc điểm, tính chất của người hay vật.")}},
-{k:"Dấu câu",f(){const it=pick(PUNC);return mk("Dấu câu",`Chọn dấu câu thích hợp để điền vào cuối câu:\n${it[0]} ___`,it[1],[".","?","!",","].filter(x=>x!==it[1]),"Câu hỏi dùng dấu chấm hỏi; câu cảm dùng dấu chấm than; câu kể dùng dấu chấm.")}},
-{k:"Từ trái nghĩa",f(){const ps=OPP.filter(p=>p[2]<=2),p=pick(ps),sw=Math.random()<.5;const a=sw?p[1]:p[0],b=sw?p[0]:p[1];return mk("Từ trái nghĩa",`Từ trái nghĩa với “${b}” là:`,a,shuf(ps.filter(x=>x!==p).flatMap(x=>x.slice(0,2))).filter(x=>x!==a&&x!==b).slice(0,3),"Trái nghĩa là nghĩa ngược nhau.")}},
-{k:"Từ đồng nghĩa",f(){const p=pick(SYN),sw=Math.random()<.5;const a=sw?p[1]:p[0],b=sw?p[0]:p[1];return mk("Từ đồng nghĩa",`Từ nào có nghĩa giống “${b}”?`,a,shuf(SYN.filter(x=>x!==p).flatMap(x=>x)).filter(x=>x!==a&&x!==b).slice(0,3),"Đồng nghĩa là nghĩa giống nhau hoặc gần giống nhau.")}}];
 
 const TV3=[
 {k:"So sánh",f(){const it=pick(CMP);const wr=CMP.filter(x=>x!==it).map(x=>x[1]);return mk("So sánh",`Trong câu “${it[0]}”\nhai sự vật nào được so sánh với nhau?`,it[1],shuf(wr).slice(0,3),"Tìm từ “như”: hai sự vật nằm hai bên từ “như”.")}},
@@ -164,17 +125,6 @@ const THINK1={k:"Tư duy",f(l){const t=R(1,8);
  if(t===6){const k=R(1,l===1?5:9);return num("Tư duy",`Hai số giống nhau cộng lại bằng ${2*k}.\nSố đó là bao nhiêu?`,k,[1,2,k],`Chia đôi ${2*k}.`)}
  if(t===7){const a=R(2,l===1?8:18);const nx=Math.random()<.5;return num("Tư duy",nx?`Số liền sau của ${a} là số nào?`:`Số liền trước của ${a} là số nào?`,nx?a+1:a-1,[1,2],nx?"Số liền sau lớn hơn 1 đơn vị.":"Số liền trước bé hơn 1 đơn vị.")}
  const a=R(2,l===1?8:18);return num("Tư duy",`Số nào lớn hơn ${a} và bé hơn ${a+2}?`,a+1,[1,2,3],"Đó là số nằm ở giữa.")}};
-const DAYS7=["thứ Hai","thứ Ba","thứ Tư","thứ Năm","thứ Sáu","thứ Bảy","Chủ nhật"];
-const permStrs=(digs,k)=>{const out=new Set(),tryP=()=>shuf(digs).join("");for(let i=0;i<40&&out.size<k;i++)out.add(tryP());return[...out]};
-const THINK2={k:"Tư duy",f(l){const t=R(1,8);
- if(t===1){const a=R(1,3),b=R(1,3),s=R(1,9);const seq=[s];for(let i=0;i<4;i++)seq.push(seq[i]+(i%2?b:a));const nx=seq[4]+(4%2?b:a);return num("Tư duy",`Điền số tiếp theo:\n${seq.join(", ")}, ?`,nx,[1,2,3],"Hai bước tăng lần lượt xen kẽ nhau. Tìm quy luật của hai bước đầu.")}
- if(t===2){const x=R(3,9),y=R(1,x-1);return num("Tư duy",`🍎 + 🍎 = ${2*x}\n🍎 + 🍌 = ${x+y}\n🍌 = ?`,y,[1,2,x],`Tìm 🍎 trước: ${2*x} chia 2. Rồi lấy ${x+y} − 🍎.`)}
- if(t===3){const i=R(0,6),d=R(2,6),j=(i+d)%7;return mk("Tư duy",`Hôm nay là ${DAYS7[i]}.\nSau ${d} ngày nữa là ngày nào?`,DAYS7[j],shuf(DAYS7.filter((_,x)=>x!==j)).slice(0,3),"Đếm tiếp từng ngày, hết Chủ nhật thì quay lại thứ Hai.")}
- if(t===4){const ds=shuf([1,2,3,4,5,6,7,8,9]).slice(0,3),big=Math.random()<.5;const sorted=[...ds].sort((a,b)=>big?b-a:a-b).join("");return mk("Tư duy",`Dùng ba chữ số ${ds.join(", ")} (mỗi chữ số dùng một lần)\nlập số có ba chữ số ${big?"lớn":"bé"} nhất.`,sorted,permStrs(ds,6).filter(x=>x!==sorted).slice(0,3),big?"Chữ số lớn nhất đứng đầu.":"Chữ số bé nhất đứng đầu.")}
- if(t===5){const n=shuf(NAMES).slice(0,3);return mk("Tư duy",`${n[0]} cao hơn ${n[1]}. ${n[1]} cao hơn ${n[2]}.\nAi cao thứ hai?`,n[1],[n[0],n[2],"Không biết"],"Xếp ba bạn từ cao đến thấp.")}
- if(t===6){const e=R(5,49)*2,od=shuf([1,3,5,7,9].flatMap(a=>[a+10*R(0,8)])).slice(0,3);return mk("Tư duy","Số nào là số chẵn?",e,od,"Số chẵn có chữ số hàng đơn vị là 0, 2, 4, 6 hoặc 8.")}
- if(t===7){const w=R(1,3),k=R(2,4);return num("Tư duy",`Quả táo nặng ${w} kg.\nQuả dưa nặng bằng ${k} quả táo.\nQuả dưa nặng mấy kg?`,w*k,[1,w,k],`Lấy ${w} × ${k}.`)}
- return oddEmoji()}};
 const THINK3={k:"Tư duy",f(l){const t=R(1,10);
  if(t===1){const d=R(20,32),c=R(5,10),y=R(2,6);return num("Tư duy",`Mẹ hơn con ${d} tuổi. Năm nay con ${c} tuổi.\n${y} năm nữa mẹ bao nhiêu tuổi?`,c+d+y,[1,y,d],"Tuổi mẹ năm nay = tuổi con + hiệu số tuổi; rồi cộng thêm số năm.")}
  if(t===2){const m=R(5,40);return num("Tư duy",`Tổng của ba số tự nhiên liên tiếp là ${3*m}.\nSố lớn nhất trong ba số là số nào?`,m+1,[1,2,3],"Số ở giữa = tổng chia 3.")}
@@ -197,16 +147,15 @@ const sentQ=()=>{const w=pick(SENT),ok=w.join(" ")+".";const ws=new Set();for(le
  return mk("Tư duy","Câu nào được sắp xếp đúng?\n( từ: "+shuf(w).join(" | ")+" )",ok,[...ws],"Đọc to từng câu: câu đúng nghe tự nhiên và có nghĩa.")};
 const IDIOM=[["Có công mài sắt, có ngày nên kim","Kiên trì làm việc thì sẽ thành công"],["Uống nước nhớ nguồn","Phải biết ơn người đã giúp mình"],["Lá lành đùm lá rách","Người có điều kiện giúp đỡ người khó khăn"],["Đi một ngày đàng, học một sàng khôn","Đi nhiều nơi thì học hỏi được nhiều điều"],["Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao","Đoàn kết lại thì làm được việc lớn"]];
 const TTV1={k:"Tư duy",f(){return Math.random()<.5?oddWord(GRP):(()=>{const it=pick(RIDDLE);return mk("Tư duy","Câu đố vui:\n"+it[0],it[1],it[2],"Đọc kĩ câu đố rồi đoán.")})()}};
-const TTV2={k:"Tư duy",f(){const t=R(1,3);if(t===1)return oddWord(GRP);if(t===2)return oddWord(GRP2);return sentQ()}};
 const TTV3={k:"Tư duy",f(){const t=R(1,4);if(t===1)return oddWord(GRP2);if(t===2)return sentQ();if(t===3){const it=pick(IDIOM);return mk("Tư duy",`Câu “${it[0]}” khuyên chúng ta điều gì?`,it[1],IDIOM.filter(x=>x!==it).map(x=>x[1]).filter(x=>x!==it[1]),"Nghĩ về ý nghĩa của câu tục ngữ, thành ngữ.")}return oddWord(GRP)}};
-T1.push(THINK1);T2.push(THINK2);T3.push(THINK3);TV1.push(TTV1);TV2.push(TTV2);TV3.push(TTV3);
+T1.push(THINK1);T3.push(THINK3);TV1.push(TTV1);TV3.push(TTV3);
 
-const BANK={1:{toan:T1,tv:TV1},2:{toan:T2,tv:TV2},3:{toan:T3,tv:TV3}};
+const BANK={1:{toan:T1,tv:TV1},3:{toan:T3,tv:TV3},ta3:{tuvung:TA.tuvung,maucau:TA.maucau}};
 // chống trùng: nhớ 80 câu gần nhất (lưu cả khi tắt game), xoay vòng dạng bài, đổi vị trí đáp án đúng
 const REC_KEY="linhthu-recent";let recent=[];try{recent=JSON.parse(localStorage.getItem(REC_KEY)||"[]")||[]}catch(e){recent=[]}
 const lastKinds=[];let lastAns=-1;
 function make(grade,subj,o){o=o||{};
- const sj=subj==="mix"?(Math.random()<.5?"toan":"tv"):subj;const list=BANK[grade][sj];let it=null;
+ const B=BANK[grade]||BANK[1];const sj=B[subj]?subj:pick(Object.keys(B));const list=B[sj];let it=null;
  const pool=gd=>list.filter(d=>!lastKinds.slice(-3).includes(sj+":"+d.k)).flatMap(d=>d.k==="Tư duy"?[d,d]:[d]);
  for(let t=0;t<40&&!it;t++){const P=pool();const gdef=pick(P.length?P:list);const l=Math.max(o.minLvl||1,o.lvl?o.lvl(sj+":"+gdef.k):1);let x;try{x=gdef.f(Math.min(3,l))}catch(e){continue}
   if(!x||!x.w||x.w.length<1||recent.includes(x.q))continue;x.subj=sj;x.lvl=Math.min(3,l);x.key=sj+":"+gdef.k;it=x}

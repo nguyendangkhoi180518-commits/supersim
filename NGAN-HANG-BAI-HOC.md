@@ -79,3 +79,19 @@ Các điểm cần sửa, xếp theo mức quan trọng:
 1. Sửa 7 điểm ở mục 3 (bài Toán trong code, nhanh).
 2. Soạn ngân hàng Tiếng Việt ban đầu (khoảng 150 bài: lớp 1 ~40, lớp 2 ~60, lớp 3 ~50), xuất ra file để bạn hoặc cô giáo duyệt.
 3. Sau đó mới gắn vào "nuôi thú bằng bài học" (bước 2 của Linh Thú Super Sim).
+
+## 6. Cập nhật 26/12/2026: bỏ Lớp 2, thêm Tiếng Anh lớp 3
+
+Các dòng Lớp 2 ở trên chỉ còn để tham khảo, game không dùng nữa. Phần dưới soạn theo tên và chủ đề 20 unit sách Tiếng Anh 3 Global Success, tra từ vietjack.com, hoatieu.vn, luatminhkhue.vn. Chưa đối chiếu trực tiếp với sách giáo khoa; danh sách từ của Unit 4–10 và Unit 13–14 chủ yếu do người soạn chọn theo chủ đề.
+
+| Unit | Chủ đề | Mẫu câu chính trong game |
+|---|---|---|
+| 1–3 | Hello, Our names, Our friends | How are you? What's your name? How old are you? Is this ...? |
+| 4–6 | Our bodies, My hobbies, Our school | What's this? What's your hobby? Is this our ...? Let's go to ... |
+| 7–10 | Classroom instructions, My school things, Colours, Break time activities | May I ...? Do you have ...? What colour is it / are they? What do you do at break time? |
+| 11–12 | My family, Jobs | Who's this? How old is he/she? What's his/her job? |
+| 13–15 | My house, My bedroom, At the dining table | Where's / Where are ...? There is / There are ... Would you like some ...? |
+| 16–17 | My pets, Our toys | Do you have any ...? How many ... do you have? He/She has ... They have ... |
+| 18–20 | Playing and doing, Outdoor activities, At the zoo | What are you doing? What's he/she doing? What can you see? |
+
+Dạng bài Từ vựng: nhìn hình chọn từ, nghĩa của từ, chọn từ tiếng Anh, chữ cái còn thiếu, từ khác loại, đếm bằng tiếng Anh. Dạng bài Mẫu câu: chọn câu trả lời, điền vào câu, sắp xếp câu, nhìn hình đọc câu.
