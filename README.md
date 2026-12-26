@@ -37,3 +37,11 @@ Khu thêm sau mà chưa có trong `KHU` thì game tự dùng cảnh kiểu cũ �
 - Bài Tiếng Anh theo chủ đề 20 unit sách Tiếng Anh 3 Global Success: 137 từ, 10 dạng bài. Mức 1 chỉ dùng Unit 1–10, từ mức 2 dùng đủ 20 unit.
 - Thêm từ: thêm một dòng vào `TU`. Thêm câu: thêm vào `HOI_DAP`, `DIEN` hoặc `XEP`.
 - Bé đang lưu ở Lớp 2 cũ: giữ nguyên thú, xu và tiến trình, chỉ được hỏi lại muốn học gì.
+
+## Hẹn giờ chơi + khóa mật khẩu (js/hengio.js)
+- Lần đầu mở game, ba mẹ đặt mật khẩu số (4–6 chữ số) và giờ chơi tối đa mỗi ngày (hoặc không giới hạn) trước khi bé chơi.
+- Hết giờ: màn hình khóa, chỉ nhập đúng mật khẩu mới chơi tiếp (chọn chơi thêm 10/15/20/30/60 phút hoặc tắt hẹn giờ). Tải lại trang (F5) vẫn khóa. Nhập sai 5 lần thì chờ 30 giây.
+- Chỉ tính giờ khi trang đang mở và hiển thị. Chip ⏳ đếm ngược ở góc trên; báo còn 5 phút và 1 phút.
+- Đổi giờ, đổi mật khẩu, khóa ngay: ⚙️ Cài đặt, nút "Hẹn giờ chơi (ba mẹ)". Nút "Chơi lại từ đầu" cũng cần mật khẩu.
+- Giới hạn: khóa nằm trong trình duyệt. Xóa dữ liệu trình duyệt, dùng trình duyệt khác hoặc ẩn danh vẫn vượt được; nên dùng thêm khóa của hệ điều hành.
+- Các liên kết thử nghiệm (#selftest=1, #give=all...) dùng kho lưu riêng, không đụng tiến trình thật.

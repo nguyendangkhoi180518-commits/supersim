@@ -7,7 +7,9 @@ const easeBack=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.
 const fmt=n=>{n=Math.floor(n);const u=["","K","M","B","T","Qa"];let i=0,x=n;while(x>=1000&&i<5){x/=1000;i++}return (i?x.toFixed(x<10?2:x<100?1:0):x)+u[i]};
 
 // ---------- lưu game ----------
-const KEY="linhthu-supersim-v1";
+// Liên kết thử nghiệm (#selftest=1, #give=all, #coins=..., v.v.) dùng kho lưu riêng, không bao giờ ghi đè tiến trình thật của bé.
+const DEBUGHASH=/(^|&)(selftest|give|coins|eggs|zone|hatch|place|warm|evo|feed|quiz|set|obs|trek|daily|hits|tap|ff|charge|grade)=/.test(location.hash.slice(1));
+const KEY=DEBUGHASH?"linhthu-supersim-test":"linhthu-supersim-v1";
 const defState=()=>({v:1,coins:0,total:0,pick:0,breaks:0,eggs:[2,0,0,0],slots:[null,null,null,null],nslots:1,owned:{},pity:0,opened:0,team:[],newPets:[],set:{mute:false,reduce:false},tut:{},grade:1,gset:0,zone:0,zu:[1,0,0,0,0],lv:{},stat:{toan:[0,0],tv:[0,0]},lessons:0,day:{d:"",n:0},rep:[],dq:null,stk:{last:"",n:0},trek:{},t:Date.now()});
 let S=defState();
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&o.v===1)S=Object.assign(defState(),o,{set:Object.assign(defState().set,o.set||{})})}catch(e){}
@@ -377,15 +379,16 @@ $("#btnTrek").onclick=()=>{if(tab!=="mine")setTab("mine");trekOpen()};
 $("#btnSet").onclick=()=>{SFX.ui();const sw=(k,t)=>'<div class="tg"><span>'+t+'</span><div class="sw '+(S.set[k]?"on":"")+'" data-k="'+k+'"></div></div>';
  $("#box").innerHTML='<button class="x" onclick="closeModal()">✕</button><h2>⚙️ Cài đặt</h2>'+sw("mute","🔇 Tắt âm thanh")+sw("reduce","🌿 Giảm chuyển động (bớt rung, bớt chớp)")+
  '<div class="tg"><span style="white-space:nowrap">🎓 Học</span><span class="row" style="gap:5px">'+gradeBtns("chip2","padding:5px 9px;font-size:13px;white-space:nowrap")+'</span></div>'+
- '<div class="small" style="margin:8px 0;text-align:left;line-height:1.5"><b>👪 Góc phụ huynh</b><br>Đúng ngay lần đầu: Toán '+pctS("toan")+' · Tiếng Việt '+pctS("tv")+'<br>Tiếng Anh: Từ vựng '+pctS("tuvung")+' · Mẫu câu '+pctS("maucau")+'<br>Số câu đã làm: '+S.lessons+' · Báo lỗi bài: '+S.rep.length+'<br>Đã ấp: '+S.opened+' trứng · Đã đào vỡ: '+S.breaks+' quặng<br><span style="opacity:.8">Game không thu thập dữ liệu cá nhân và không có quảng cáo; tiến trình chỉ lưu trên máy này.<br>Bài Tiếng Việt và Tiếng Anh do người soạn, cần thầy cô/phụ huynh duyệt. Nếu thấy sai, bấm “🚩 Báo lỗi” ngay trong câu hỏi.</span></div><button class="btn p" id="btnReset" style="width:100%">Chơi lại từ đầu</button>';
+ '<div class="small" style="margin:8px 0;text-align:left;line-height:1.5"><b>👪 Góc phụ huynh</b><br>Đúng ngay lần đầu: Toán '+pctS("toan")+' · Tiếng Việt '+pctS("tv")+'<br>Tiếng Anh: Từ vựng '+pctS("tuvung")+' · Mẫu câu '+pctS("maucau")+'<br>Số câu đã làm: '+S.lessons+' · Báo lỗi bài: '+S.rep.length+'<br>Đã ấp: '+S.opened+' trứng · Đã đào vỡ: '+S.breaks+' quặng<br><span style="opacity:.8">Game không thu thập dữ liệu cá nhân và không có quảng cáo; tiến trình chỉ lưu trên máy này.<br>Bài Tiếng Việt và Tiếng Anh do người soạn, cần thầy cô/phụ huynh duyệt. Nếu thấy sai, bấm “🚩 Báo lỗi” ngay trong câu hỏi.</span></div><button class="btn" id="btnTimer" style="width:100%;margin-bottom:8px">⏳ Hẹn giờ chơi (ba mẹ)</button><button class="btn p" id="btnReset" style="width:100%">Chơi lại từ đầu</button>';
  document.querySelectorAll("#box .chip2").forEach(b=>b.onclick=()=>{setGrade(b.dataset.g);SFX.ui();if(tab==="school")renderSchool();document.querySelectorAll("#box .chip2").forEach(x=>x.classList.toggle("on",x===b))});
  $("#modal").classList.add("on");
  document.querySelectorAll(".sw").forEach(s=>s.onclick=()=>{const k=s.dataset.k;S.set[k]=!S.set[k];s.classList.toggle("on",S.set[k]);FX.muted=S.set.mute;FX.reduce=S.set.reduce;save();SFX.ui()});
- $("#btnReset").onclick=()=>{if(confirm("Xoá toàn bộ tiến trình và chơi lại từ đầu?")){localStorage.removeItem(KEY);location.reload()}}};
+ $("#btnTimer").onclick=()=>{closeModal();HG.openAdmin()};
+ $("#btnReset").onclick=()=>HG.guard(()=>{if(confirm("Xoá toàn bộ tiến trình và chơi lại từ đầu?")){localStorage.removeItem(KEY);location.reload()}})};
 
 // ================= VÒNG LẶP CHÍNH =================
 let time=0,last=performance.now(),bookT=0,rt=0;
-function frame(now){requestAnimationFrame(frame);try{frame0(now)}catch(e){document.title="ERR "+e.message;if(typeof evo!=="undefined"&&evo){evo=null;document.body.classList.remove("inevo")}}}
+function frame(now){requestAnimationFrame(frame);try{if(typeof HG!=="undefined"&&HG.locked){last=now;return}frame0(now)}catch(e){document.title="ERR "+e.message;if(typeof evo!=="undefined"&&evo){evo=null;document.body.classList.remove("inevo")}}}
 function frame0(now){const raw=Math.min((now-last)/1000,.1);last=now;time+=raw;const dt=FX.freeze>0?0:raw;
  rt+=raw;if(rt>.25){rt=0;if(tab==="mine")renderMineUI();updateSkills()}
  FX.update(raw);shown+=(S.coins-shown)*Math.min(1,raw*9);if(Math.abs(S.coins-shown)<1)shown=S.coins;updateHUD();

@@ -77,6 +77,16 @@ try{
  startSet("mix");for(let i=0;i<5;i++){ck("câu Tiếng Anh "+(i+1),await waitQ()&&["tuvung","maucau"].includes(quiz.cur.subj));answerQuiz(quiz.cur.ans);await sleep(1300)}
  await sleep(500);ck("xong bài Tiếng Anh, có thống kê",$("#result").classList.contains("on")&&["tuvung","maucau"].reduce((n,k)=>n+(S.stat[k]?S.stat[k][1]:0),0)===5);$("#btnOk").click();setGrade(3);
 
+ // 9. hẹn giờ + khóa mật khẩu
+ {const TK="linhthu-hengio-test";localStorage.setItem(TK,JSON.stringify({pw:HG._hash("1234"),min:1,on:true,used:59.2,cap:0,locked:false,day:new Date().getFullYear()+"-"+(new Date().getMonth()+1)+"-"+new Date().getDate(),bad:0,until:0}));
+  for(let i=0;i<40&&!HG.locked;i++)await sleep(100);ck("hết giờ thì khóa",HG.locked&&document.body.classList.contains("pinon"));
+  ck("khóa được lưu để F5 vẫn khóa",JSON.parse(localStorage.getItem(TK)).locked===true);
+  const press=k=>document.querySelector("#lock .pin-pad [data-k=\""+k+"\"]").click();
+  for(const k of["9","9","9","9","ok"])press(k);ck("sai mật khẩu vẫn khóa",HG.locked&&document.querySelector("#pinMsg").textContent.length>0);
+  for(const k of["1","2","3","4","ok"])press(k);ck("đúng mật khẩu hiện lựa chọn chơi thêm",!!document.querySelector("#lock [data-m]"));
+  document.querySelector("#lock [data-m=\"10\"]").click();await sleep(100);ck("mở khóa, được chơi thêm 10 phút",!HG.locked&&!document.body.classList.contains("pinon")&&Math.abs(HG.state().cap-600)<1&&JSON.parse(localStorage.getItem(TK)).locked===false);
+  localStorage.removeItem(TK)}
+
  save();const sv=JSON.parse(localStorage.getItem(KEY));ck("lưu có grade/zone/lv",sv.grade===3&&sv.zone===1&&typeof sv.lv==="object");
 }catch(e){fail.push("EXC "+e.message+" @"+(e.stack||"").split("\n")[1])}
 document.title=(fail.length?"TEST FAIL: "+fail.join(" | "):"TEST OK "+log.length)+(fail.length?" (ok "+log.length+")":"");

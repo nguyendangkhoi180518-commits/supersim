@@ -126,12 +126,21 @@ button{font:inherit;color:#fff;cursor:pointer;border:0}
 .hb{position:relative;width:42px;height:42px;border-radius:50%;background:rgba(20,10,48,.72);border:2px solid rgba(255,255,255,.28);font-size:20px;padding:0;flex:none}
 .hd{position:absolute;top:-2px;right:-2px;width:13px;height:13px;border-radius:50%;background:#ff4a5a;border:2px solid #fff;display:none}.hd.on{display:block;animation:pulse 1s infinite}
 .intrek #p-mine{display:none!important}
+#lock{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2e1c78,#0d0626);color:#fff;padding:16px;overflow:auto;outline:none}
+body.pinon #lock{display:flex}
+.pin-card{width:min(360px,100%);text-align:center}
+.pin-dots{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}.pin-dots i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid #fff}.pin-dots i.on{background:#ffd23f;border-color:#ffd23f}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}.pin-pad button{padding:15px 0;font-size:26px;font-weight:900;border-radius:16px;background:linear-gradient(#6a58d8,#4a38b0);border:2px solid #a898ff;color:#fff}.pin-pad button:active{transform:scale(.95)}
+.pin-card.shake{animation:pinshake .35s}@keyframes pinshake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+#timeChip.low{border-color:#ff7a7a;color:#ffb0b0;animation:fade .5s infinite alternate}
 </style></head><body>
+<div id="lock" role="dialog" aria-modal="true"></div>
 <div id="app">
  <canvas id="stage"></canvas>
  <div id="hud">
   <div class="chip" id="coinChip"><i class="coin"></i><b id="coins">0</b></div>
   <div class="chip" id="eggChip">🥚 <b id="eggCount">0</b></div>
+  <div class="chip" id="timeChip" style="display:none;font-size:15px">⏳ <b id="timeLeft">0:00</b></div>
   <button class="hb" id="btnDaily" aria-label="Nhiệm vụ hằng ngày" style="margin-left:auto">📋<i class="hd" id="dqDot"></i></button>
   <button class="hb" id="btnTrek" aria-label="Thám hiểm">🧭</button>
   <button id="btnSet" aria-label="Cài đặt" style="margin-left:0">⚙️</button>
@@ -166,5 +175,6 @@ button{font:inherit;color:#fff;cursor:pointer;border:0}
 <script src="js/learn.js"></script>
 <script src="js/quest.js"></script>
 <script src="js/game.js"></script>
+<script src="js/hengio.js"></script>
 <script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
 </body></html>
